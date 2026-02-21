@@ -1,0 +1,5 @@
+{
+  "itemGroup.commandsystem": "Example Mod Tab",
+  "block.commandsystem.example_block": "Example Block",
+  "item.commandsystem.example_item": "Example Item"
+}
