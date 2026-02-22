@@ -1,5 +1,15 @@
 {
-  "itemGroup.commandsystem": "Example Mod Tab",
-  "block.commandsystem.example_block": "Example Block",
-  "item.commandsystem.example_item": "Example Item"
+  "key.command_system.command_key": "Enter the command perspective",
+  "key.category.commandSystem": "command system",
+  "key.command_system.Shift": "Reverse control",
+  "key.command_system.up": "goForward",
+  "key.command_system.down": "move back",
+  "key.command_system.left": "move left",
+  "key.command_system.right": "move right",
+  "key.command_system.jump": "jump",
+  "key.command_system.Sneak": "down",
+  "key.command_system.RightMouse": "control view",
+  "key.command_system.MiddleMouse": "function select",
+  "key.command_system.leftMouse": "select",
+  "key.command_system.command_pack" : "Open the custom GUI"
 }

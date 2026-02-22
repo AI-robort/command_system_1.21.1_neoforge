@@ -1,0 +1,15 @@
+{
+  "key.command_system.command_key": "进入指挥视角",
+  "key.category.commandSystem": "指挥系统",
+  "key.command_system.Shift": "反转控制",
+  "key.command_system.up": "前进",
+  "key.command_system.down": "后退",
+  "key.command_system.left": "左移",
+  "key.command_system.right": "右移",
+  "key.command_system.jump": "上升",
+  "key.command_system.Sneak": "下降",
+  "key.command_system.RightMouse": "视角控制",
+  "key.command_system.MiddleMouse": "方法选择",
+  "key.command_system.leftMouse": "选中",
+  "key.command_system.command_pack" : "打开自定义GUI"
+}

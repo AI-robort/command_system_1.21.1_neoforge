@@ -1,0 +1,63 @@
+package org.blackhuhu.commandsystem;
+
+import net.minecraft.server.MinecraftServer;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.blackhuhu.commandsystem.Dashboard.KeyBind.KeyAction;
+
+import static org.blackhuhu.commandsystem.Dashboard.KeyBind.Keybind.*;
+
+/*
+
+ */
+@Mod(CommandSystem.MODID)
+public class CommandSystem {
+    // Define mod id in a common place for everything to reference
+    public static final String MODID = "commandsystem";
+    public static MinecraftServer SERVER;
+
+    public CommandSystem(IEventBus modEventBus, ModContainer modContainer) {
+
+    }
+
+    @EventBusSubscriber(modid = MODID)
+    public static class ServerEvent{
+        @SubscribeEvent
+        private static void onServerStarting(ServerStartingEvent event) {
+            CommandSystem.SERVER = event.getServer();
+        }
+
+        @SubscribeEvent
+        private static void onServerStopped(ServerStoppedEvent event) {
+            CommandSystem.SERVER = null;
+        }
+        @SubscribeEvent
+        private static void onServerTick(ServerTickEvent.Post event) {
+
+
+        }
+    }
+
+    @EventBusSubscriber(modid = MODID,value = Dist.CLIENT)
+    public static class ClientEvent{
+        @SubscribeEvent
+        private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+            event.register(CommandView.get());
+            event.register(CommandPack.get());
+        }
+
+        @SubscribeEvent
+        private static void onClientTick(ClientTickEvent.Post event) {
+            KeyAction.tick();
+        }
+    }
+}
