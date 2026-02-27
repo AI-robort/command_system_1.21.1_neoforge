@@ -7,11 +7,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.blackhuhu.commandsystem.Core.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Dashboard.KeyBind.KeyAction;
 
 import static org.blackhuhu.commandsystem.Dashboard.KeyBind.Keybind.*;
@@ -26,7 +28,17 @@ public class CommandSystem {
     public static MinecraftServer SERVER;
 
     public CommandSystem(IEventBus modEventBus, ModContainer modContainer) {
+        //·þÎñ¶Ë×¢²á
+        JsonParsingRegister.register();
 
+
+
+        // ×¢²á clientOnlyÀà
+        modEventBus.addListener(this::clientRegister);
+    }
+
+    private void clientRegister(final FMLClientSetupEvent event) {
+        JsonParsingRegister.clientRegister.register();
     }
 
     @EventBusSubscriber(modid = MODID)
@@ -49,6 +61,7 @@ public class CommandSystem {
 
     @EventBusSubscriber(modid = MODID,value = Dist.CLIENT)
     public static class ClientEvent{
+
         @SubscribeEvent
         private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(CommandView.get());

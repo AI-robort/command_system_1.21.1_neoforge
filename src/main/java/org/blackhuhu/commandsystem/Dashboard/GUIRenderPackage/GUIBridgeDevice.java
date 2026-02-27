@@ -1,4 +1,4 @@
-package org.blackhuhu.commandsystem.Util.GUIRenderPackage;
+package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;

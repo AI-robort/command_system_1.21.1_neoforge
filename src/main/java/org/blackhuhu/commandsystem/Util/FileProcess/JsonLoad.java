@@ -24,6 +24,10 @@ public class JsonLoad {
 
     ){}
 
+    public static RenderInformationType renderInformationType(JsonObject object){
+        return GSON.fromJson(object, RenderInformationType.class);
+    }
+
     public static RenderInformationType renderInformationType(Path path){
         return read(path,RenderInformationType.class);
     }
