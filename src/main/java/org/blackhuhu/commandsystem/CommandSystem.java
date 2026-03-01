@@ -13,7 +13,9 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import org.blackhuhu.commandsystem.Core.JsonParsingRegister;
+import org.blackhuhu.commandsystem.RegistrationManual.RegistrationRules;
+import org.blackhuhu.commandsystem.Util.AutoRegistry;
+import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Dashboard.KeyBind.KeyAction;
 
 import static org.blackhuhu.commandsystem.Dashboard.KeyBind.Keybind.*;
@@ -30,7 +32,8 @@ public class CommandSystem {
     public CommandSystem(IEventBus modEventBus, ModContainer modContainer) {
         //·þÎñ¶Ë×¢²á
         JsonParsingRegister.register();
-
+        RegistrationRules.Register();
+        AutoRegistry.init();
 
 
         // ×¢²á clientOnlyÀà

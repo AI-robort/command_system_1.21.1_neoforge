@@ -3,7 +3,7 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import org.blackhuhu.commandsystem.CommandSystem;
-import org.blackhuhu.commandsystem.Core.JsonParsingRegister;
+import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Util.CheckUtil.ErrorReporter;
 import org.blackhuhu.commandsystem.Util.FileProcess.ImageResource;
 

@@ -2,7 +2,7 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonObject;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
-import org.blackhuhu.commandsystem.Core.JsonParsingRegister;
+import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoad;
 
 import java.util.ArrayList;
@@ -14,6 +14,13 @@ import java.util.List;
 ×óÓÒ¼üµÄÐÐÎª¡£
  */
 public abstract class BaseComponent implements Component {
+    @FunctionalInterface
+    public interface ComponentBuilder<T extends BaseComponent> {
+        T build(
+                BaseComponent parent,
+                JsonLoad.RenderInformationType jsonType
+        );
+    }
 
     protected BaseComponent parentComponent;
 
@@ -45,44 +52,36 @@ public abstract class BaseComponent implements Component {
                         new ArrayList<>()
                 );
 
-        if (canvasComponents != null)
-        {
-            for (JsonObject childJson : canvasComponents)
-            {
-                BaseComponent childComponent =
-                        createComponentFactory(this_component, childJson);
-
-                if (childComponent != null)
-                {
-                    this_component.addComponent(childComponent);
-                }
-            }
-        }
+//        if (canvasComponents != null)
+//        {
+//            for (JsonObject childJson : canvasComponents)
+//            {
+//                BaseComponent childComponent = createComponentFactory(this_component, childJson);
+//                if (childComponent != null) this_component.addComponent(childComponent);
+//            }
+//        }
 
         return this_component;
     }
 
-    protected final RenderInformation.Layout layout;
-    protected final RenderInformation.Style style;
-    protected final RenderInformation.Canvas canvas;
+//    protected final RenderInformation.Layout layout;
+//    protected final RenderInformation.Style style;
+//    protected final RenderInformation.Canvas canvas;
 
     public BaseComponent(BaseComponent parent_component,JsonLoad.RenderInformationType build_informations){
-        this.parentComponent = parent_component;
-        this.layout = new RenderInformation.Layout(build_informations.Layout());
-        this.style = new RenderInformation.Style(build_informations.Style());
-        this.canvas = new RenderInformation.Canvas(build_informations.Canvas());
+//        this.parentComponent = parent_component;
+//        this.layout = new RenderInformation.Layout(build_informations.Layout());
+//        this.style = new RenderInformation.Style(build_informations.Style());
+//        this.canvas = new RenderInformation.Canvas(build_informations.Canvas());
     }
 
-    public <T extends BaseComponent> void addComponent(T cildCompent){
-        canvas.addComponents(cildCompent);
-    }
-
-    public List<BaseComponent> getComponentsJsonObject(){
-        return canvas.getComponents();
-    }
-
-
-
+//    public <T extends BaseComponent> void addComponent(T cildCompent){
+//        canvas.addComponents(cildCompent);
+//    }
+//
+//    public List<BaseComponent> getComponentsJsonObject(){
+//        return canvas.getComponents();
+//    }
 
 
 

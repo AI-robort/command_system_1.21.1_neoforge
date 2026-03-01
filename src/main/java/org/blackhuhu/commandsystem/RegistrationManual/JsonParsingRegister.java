@@ -1,4 +1,4 @@
-package org.blackhuhu.commandsystem.Core;
+package org.blackhuhu.commandsystem.RegistrationManual;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -10,7 +10,6 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation;
 import org.blackhuhu.commandsystem.Util.FileProcess.SafeLoad;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class JsonParsingRegister {
@@ -111,10 +110,7 @@ public class JsonParsingRegister {
 
                         for (JsonElement e : array)
                         {
-                            if (e.isJsonObject())
-                            {
-                                list.add(e.getAsJsonObject());
-                            }
+                            if (e.isJsonObject()) list.add(e.getAsJsonObject());
                         }
 
                         return list;

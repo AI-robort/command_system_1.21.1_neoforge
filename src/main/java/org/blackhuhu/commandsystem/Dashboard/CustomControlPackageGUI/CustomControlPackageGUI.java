@@ -7,6 +7,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentManager;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.EmptyComponent;
 import org.blackhuhu.commandsystem.Dashboard.KeyBind.Keybind;
 import org.blackhuhu.commandsystem.Util.ModConstant;
 import org.jetbrains.annotations.NotNull;
@@ -19,8 +22,6 @@ public class CustomControlPackageGUI extends Screen {
 
     public CustomControlPackageGUI() {
         super(Component.nullToEmpty("control pack GUI"));
-
-
     }
 
     @Override
@@ -30,7 +31,6 @@ public class CustomControlPackageGUI extends Screen {
 
     @Override
     protected void init() {
-
 
     }
 

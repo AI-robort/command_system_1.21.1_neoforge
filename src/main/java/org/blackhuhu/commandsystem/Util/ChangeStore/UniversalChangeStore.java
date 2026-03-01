@@ -22,13 +22,13 @@ public class UniversalChangeStore {
 
     public UniversalChangeStore() {}
 
-    // å¤åˆ¶æ„é€ å™¨ï¼ˆæ·±æ‹·è´ recordsï¼‰
+    // ¸´ÖÆ¹¹ÔìÆ÷£¨Éî¿½±´ records£©
     public UniversalChangeStore(UniversalChangeStore other) {
         this.records.addAll(other.records);
     }
 
 
-    /* ================= æ³¨å†Œè¡¨ ================= */
+    /* ================= ×¢²á±í ================= */
 
     private static final Map<String, ChangeBinding<?, ?>> BINDINGS = new HashMap<>();
 
@@ -40,11 +40,11 @@ public class UniversalChangeStore {
         BINDINGS.put(path, new ChangeBinding<>(codec, applier));
     }
 
-    /* ================= å­˜å‚¨ ================= */
+    /* ================= ´æ´¢ ================= */
 
     private final List<ChangeRecord> records = new ArrayList<>();
 
-    /* ================= è‡ªåŠ¨åºåˆ—åŒ–å†™å…¥ ================= */
+    /* ================= ×Ô¶¯ĞòÁĞ»¯Ğ´Èë ================= */
 
     public <VAL> void addAuto(String path, ChangeOp op, VAL value) {
         @SuppressWarnings("unchecked")
@@ -76,7 +76,7 @@ public class UniversalChangeStore {
         records.clear();
     }
 
-    /* ================= ç½‘ç»œå†™å…¥ ================= */
+    /* ================= ÍøÂçĞ´Èë ================= */
 
     public void writeToBuf(FriendlyByteBuf buf) {
         buf.writeVarInt(records.size());
@@ -90,7 +90,7 @@ public class UniversalChangeStore {
         }
     }
 
-    /* ================= ç½‘ç»œè¯»å– ================= */
+    /* ================= ÍøÂç¶ÁÈ¡ ================= */
 
     public static UniversalChangeStore readFromBuf(FriendlyByteBuf buf) {
         UniversalChangeStore store = new UniversalChangeStore();
@@ -110,7 +110,7 @@ public class UniversalChangeStore {
         return store;
     }
 
-    /* ================= è‡ªåŠ¨ååºåˆ—åŒ– + åº”ç”¨ ================= */
+    /* ================= ×Ô¶¯·´ĞòÁĞ»¯ + Ó¦ÓÃ ================= */
 
     @SuppressWarnings("unchecked")
     public <TARGET> void applyAllTo(TARGET target) {

@@ -43,15 +43,7 @@ public class ComponentManager {
 
     public static class componentRegistration {
 
-        @FunctionalInterface
-        public interface ComponentBuilder<T extends BaseComponent> {
-            T build(
-                    BaseComponent parent,
-                    JsonLoad.RenderInformationType jsonType
-            );
-        }
-
-        private static final Map<String, ComponentBuilder<?>> REGISTRY = new HashMap<>();
+        private static final Map<String, BaseComponent.ComponentBuilder<?>> REGISTRY = new HashMap<>();
 
         private static final Map<String, StackTraceElement> REGISTER_SOURCE = new HashMap<>();
 
@@ -59,7 +51,7 @@ public class ComponentManager {
         public static <T extends BaseComponent> void register(
                 String modName,
                 String componentName,
-                ComponentBuilder<T> builder
+                BaseComponent.ComponentBuilder<T> builder
         ) {
 
             String key = modName + ":" + componentName;
@@ -87,12 +79,12 @@ public class ComponentManager {
         }
 
 
-        public static ComponentBuilder<?> getComponent(String key) {
+        public static BaseComponent.ComponentBuilder<?> getComponent(String key) {
 
             if (key == null || key.isEmpty())
                 throw new IllegalArgumentException("组件key不能为空");
 
-            ComponentBuilder<?> builder = REGISTRY.get(key);
+            BaseComponent.ComponentBuilder<?> builder = REGISTRY.get(key);
 
             if (builder == null && !key.contains(":")) {
 
@@ -122,6 +114,11 @@ public class ComponentManager {
             return getComponent(key).build(parent, jsonType);
 
         }
+
+        public static void printSize(){
+            System.out.println(REGISTRY.size());
+        }
+
 
     }
 }
