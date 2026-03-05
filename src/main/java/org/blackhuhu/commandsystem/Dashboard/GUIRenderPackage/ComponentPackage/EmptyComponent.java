@@ -2,14 +2,14 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage;
 
 import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoad;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.util.Map;
 
 @RegisterComponent(name = "empty")
 public class EmptyComponent extends BaseComponent {
 
-    public EmptyComponent(BaseComponent parent_component, JsonLoad.RenderInformationType build_informations) {
+    public EmptyComponent(BaseComponent parent_component, RenderInformation.RenderInformationType build_informations) {
         super(parent_component, build_informations);
 
     }

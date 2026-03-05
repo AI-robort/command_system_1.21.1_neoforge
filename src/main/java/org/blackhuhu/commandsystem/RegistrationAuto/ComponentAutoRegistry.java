@@ -8,7 +8,7 @@ import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.API.AutoRegister.RunSide;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentManager;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoad;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 
 import java.lang.invoke.*;
@@ -56,7 +56,7 @@ public class ComponentAutoRegistry {
 
         Constructor<T> constructor = componentClass.getDeclaredConstructor(
                 BaseComponent.class,
-                JsonLoad.RenderInformationType.class
+                RenderInformation.RenderInformationType.class
         );
 
         constructor.setAccessible(true);
@@ -76,7 +76,7 @@ public class ComponentAutoRegistry {
                 MethodType.methodType(
                         BaseComponent.class,
                         BaseComponent.class,
-                        JsonLoad.RenderInformationType.class
+                        RenderInformation.RenderInformationType.class
                 ),
 
                 constructorHandle,
@@ -84,7 +84,7 @@ public class ComponentAutoRegistry {
                 MethodType.methodType(
                         componentClass,
                         BaseComponent.class,
-                        JsonLoad.RenderInformationType.class
+                        RenderInformation.RenderInformationType.class
                 )
         );
         return (BaseComponent.ComponentBuilder<T>) site.getTarget().invokeExact();

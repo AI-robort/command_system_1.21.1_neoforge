@@ -2,7 +2,7 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonObject;
 import org.blackhuhu.commandsystem.CommandSystem;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoad;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -108,7 +108,7 @@ public class ComponentManager {
         public static BaseComponent create(
                 String key,
                 BaseComponent parent,
-                JsonLoad.RenderInformationType jsonType
+                RenderInformation.RenderInformationType jsonType
         ) {
 
             return getComponent(key).build(parent, jsonType);
@@ -118,7 +118,5 @@ public class ComponentManager {
         public static void printSize(){
             System.out.println(REGISTRY.size());
         }
-
-
     }
 }

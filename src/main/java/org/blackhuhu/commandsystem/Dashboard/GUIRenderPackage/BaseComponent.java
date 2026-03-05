@@ -2,9 +2,12 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonObject;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoad;
+import org.blackhuhu.commandsystem.Util.DataUtil.ListMapping;
+import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoader;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,18 +21,20 @@ public abstract class BaseComponent implements Component {
     public interface ComponentBuilder<T extends BaseComponent> {
         T build(
                 BaseComponent parent,
-                JsonLoad.RenderInformationType jsonType
+                RenderInformation.RenderInformationType jsonType
         );
     }
 
     protected BaseComponent parentComponent;
+    protected ListMapping<BaseComponent> children = new ListMapping<>();
 
     public static BaseComponent createComponentFactory(
             BaseComponent parent_component,
+            Path loadJson,
             JsonObject build_information)
     {
-        JsonLoad.RenderInformationType build_informations =
-                JsonLoad.renderInformationType(build_information);
+        RenderInformation.RenderInformationType build_informations =
+                JsonLoader.renderInformationType(build_information);
 
         String actualUsageComponent =
                 ComponentManager.JSONParsing.get(
@@ -48,7 +53,7 @@ public abstract class BaseComponent implements Component {
         List<JsonObject> canvasComponents =
                 ComponentManager.JSONParsing.get(
                         JsonParsingRegister.COMPONENTS,
-                        build_informations.Canvas(),
+                        build_informations.Template(),
                         new ArrayList<>()
                 );
 
@@ -64,25 +69,11 @@ public abstract class BaseComponent implements Component {
         return this_component;
     }
 
-//    protected final RenderInformation.Layout layout;
-//    protected final RenderInformation.Style style;
-//    protected final RenderInformation.Canvas canvas;
 
-    public BaseComponent(BaseComponent parent_component,JsonLoad.RenderInformationType build_informations){
-//        this.parentComponent = parent_component;
-//        this.layout = new RenderInformation.Layout(build_informations.Layout());
-//        this.style = new RenderInformation.Style(build_informations.Style());
-//        this.canvas = new RenderInformation.Canvas(build_informations.Canvas());
+
+    public BaseComponent(BaseComponent parent_component, RenderInformation.RenderInformationType build_informations){
+
     }
-
-//    public <T extends BaseComponent> void addComponent(T cildCompent){
-//        canvas.addComponents(cildCompent);
-//    }
-//
-//    public List<BaseComponent> getComponentsJsonObject(){
-//        return canvas.getComponents();
-//    }
-
 
 
 }

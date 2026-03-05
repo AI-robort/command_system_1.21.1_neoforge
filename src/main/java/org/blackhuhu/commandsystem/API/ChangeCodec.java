@@ -1,4 +1,4 @@
-package org.blackhuhu.commandsystem.Util.ChangeStore;
+package org.blackhuhu.commandsystem.API;
 
 import net.minecraft.network.FriendlyByteBuf;
 

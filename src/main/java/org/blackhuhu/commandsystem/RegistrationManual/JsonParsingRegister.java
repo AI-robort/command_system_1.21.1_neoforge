@@ -6,7 +6,9 @@ import com.google.gson.JsonObject;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentManager;
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
+import org.blackhuhu.commandsystem.DataStoreSystem.ControllerManager;
+import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoader;
 import org.blackhuhu.commandsystem.Util.FileProcess.SafeLoad;
 
 import java.util.ArrayList;
@@ -23,7 +25,7 @@ public class JsonParsingRegister {
     public static final String W = "w";
     public static final String H = "h";
 
-    // ===================== Layout 类相关常量 =====================
+    // ===================== Script 类相关常量 =====================
     public static final String Z_LAYER = "z_layer";
     public static final String MAX_WIDTH = "max_width";
     public static final String MAX_HEIGHT = "max_height";
@@ -43,11 +45,13 @@ public class JsonParsingRegister {
     public static final String PATH = "path";          // 本地图片路径
     public static final String LOCATION = "location";  // 模组内资源路径
 
-    // ===================== Canvas 类相关常量 =====================
+    // ===================== Template 类相关常量 =====================
     public static final String LEFT = "left";
     public static final String RIGHT = "right";
     public static final String TOP = "top";
     public static final String BOTTOM = "bottom";      // 注意你代码中变量名是 Bottom（大写B），JSON 键名统一用小写
+    public static final String GUI_PATH = "gui_path";
+    public static final String GUI_COMPONENTS = "gui_components";
     public static final String COMPONENTS = "components";
 
     public static void register() {
@@ -97,23 +101,50 @@ public class JsonParsingRegister {
             ComponentManager.JSONParsing.register(
                     COMPONENTS,
                     json -> {
-
-                        if (!json.has(COMPONENTS)) return null;
-
-                        JsonElement element = json.get(COMPONENTS);
-
-                        if (!element.isJsonArray()) return null;
-
-                        JsonArray array = element.getAsJsonArray();
-
-                        List<JsonObject> list = new ArrayList<>();
-
-                        for (JsonElement e : array)
+                        List<JsonObject> result = new ArrayList<>();
+                        /*
+                         * 2. gui_components
+                         */
+                        if (json.has(GUI_COMPONENTS))
                         {
-                            if (e.isJsonObject()) list.add(e.getAsJsonObject());
+                            JsonElement element = json.get(GUI_COMPONENTS);
+
+                            if (element.isJsonArray())
+                            {
+                                JsonArray array = element.getAsJsonArray();
+
+                                for (JsonElement e : array)
+                                {
+                                    if (e.isJsonObject()) result.add(e.getAsJsonObject());
+                                }
+                            }
                         }
 
-                        return list;
+                        /*
+                         * 3. gui_path
+                         */
+                        if (json.has(GUI_PATH))
+                        {
+                            JsonElement element = json.get(GUI_PATH);
+
+                            if (element.isJsonArray())
+                            {
+                                JsonArray pathArray = element.getAsJsonArray();
+
+                                for (JsonElement e : pathArray)
+                                {
+                                    if (!e.isJsonPrimitive()) continue;
+
+                                    String path = e.getAsString();
+
+                                    JsonObject fileJson = JsonLoader.readObject(ControllerManager.Client.getUsingPackPath(path));
+
+                                    result.add(fileJson);
+                                }
+                            }
+                        }
+
+                        return result.isEmpty() ? null : result;
                     }
             );
 
