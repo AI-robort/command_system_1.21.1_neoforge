@@ -8,7 +8,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentManager;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControllerManager;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoader;
+import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
 import org.blackhuhu.commandsystem.Util.FileProcess.SafeLoad;
 
 import java.util.ArrayList;
@@ -137,7 +137,7 @@ public class JsonParsingRegister {
 
                                     String path = e.getAsString();
 
-                                    JsonObject fileJson = JsonLoader.readObject(ControllerManager.Client.getUsingPackPath(path));
+                                    JsonObject fileJson = FileLoader.readObject(ControllerManager.Client.getUsingPackPath(path));
 
                                     result.add(fileJson);
                                 }

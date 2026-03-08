@@ -5,7 +5,7 @@ import org.blackhuhu.commandsystem.API.GuiFunction.Component;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Util.DataUtil.ListMapping;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoader;
+import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -34,7 +34,7 @@ public abstract class BaseComponent implements Component {
             JsonObject build_information)
     {
         RenderInformation.RenderInformationType build_informations =
-                JsonLoader.renderInformationType(build_information);
+                FileLoader.renderInformationType(build_information);
 
         String actualUsageComponent =
                 ComponentManager.JSONParsing.get(

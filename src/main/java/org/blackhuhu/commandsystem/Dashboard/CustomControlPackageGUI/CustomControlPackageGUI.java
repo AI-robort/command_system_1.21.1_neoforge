@@ -6,14 +6,17 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.GUIBridgeDevice;
 import org.blackhuhu.commandsystem.Dashboard.KeyBind.Keybind;
+import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
+import org.blackhuhu.commandsystem.Util.DataUtil.LoadDataStorer;
+import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class CustomControlPackageGUI extends Screen {
-
-
+    private final GUIBridgeDevice device = new GUIBridgeDevice(LoadDataStorer.getCustomGuiSettingFile("main.json"));
     public CustomControlPackageGUI() {
         super(Component.nullToEmpty("control pack GUI"));
     }
@@ -25,7 +28,8 @@ public class CustomControlPackageGUI extends Screen {
 
     @Override
     protected void init() {
-
+        this.addRenderableWidget(device);
+        device.init(0,0,this.width,this.height);
     }
 
     public <T extends AbstractWidget> void addWidget(List<T> widget){

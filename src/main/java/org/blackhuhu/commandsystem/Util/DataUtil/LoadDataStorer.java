@@ -1,0 +1,122 @@
+package org.blackhuhu.commandsystem.Util.DataUtil;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.resources.ResourceManager;
+import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
+import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
+
+import java.nio.file.Path;
+
+public class LoadDataStorer {
+
+    public static Path getBuiltinPath(String detail_path){
+        return FileLoader.getBasePath(FilePath.Builtin, detail_path);
+    }
+
+    public static Path getBuiltinFile(String path){
+        return FileLoader.getBaseFile(FilePath.Builtin, path, false);
+    }
+
+
+    public static Path getCachePath(String detail_path){
+        return FileLoader.getBasePath(FilePath.Cache, detail_path);
+    }
+
+    public static Path getCacheFile(String path){
+        return FileLoader.getBaseFile(FilePath.Cache, path, false);
+    }
+
+
+    public static Path getCustomPath(String detail_path){
+        return FileLoader.getBasePath(FilePath.Custom, detail_path);
+    }
+
+    public static Path getCustomFile(String path){
+        return FileLoader.getBaseFile(FilePath.Custom, path, false);
+    }
+
+
+    public static Path getKeyWordsPath(String detail_path){
+        return FileLoader.getBasePath(FilePath.KeyWords, detail_path);
+    }
+
+    public static Path getKeyWordsFile(String path){
+        return FileLoader.getBaseFile(FilePath.KeyWords, path, false);
+    }
+
+
+    public static Path getCustomGuiSettingPath(String detail_path){
+        return FileLoader.getBasePath(FilePath.CustomGuiSetting, detail_path);
+    }
+
+    public static Path getCustomGuiSettingFile(String path){
+        return FileLoader.getBaseFile(FilePath.CustomGuiSetting, path, false);
+    }
+
+
+    public static Path getConfigPath(){
+        return FileLoader.getBasePath(null, null);
+    }
+
+    public static Path getConfigFile(String path){
+        return FileLoader.getBaseFile(null, path, false);
+    }
+
+
+    public static Path getControlPackPath(String detail_path){
+        return FileLoader.getBasePath(null, detail_path);
+    }
+
+    public static Path getControlPackFile(String path){
+        return FileLoader.getBaseFile(null, path, false);
+    }
+
+    private static ServerLoadData manager;
+
+    public static void init(MinecraftServer server){
+        manager = new ServerLoadData(server,server.getResourceManager());
+    }
+
+    public static void close(){
+        manager = null;
+    }
+
+    public static MinecraftServer getMinecraft(){
+        if (manager == null) return null;
+        else return manager.server();
+    }
+
+    public static ResourceManager getResourceManager(){
+        if (manager == null) return null;
+        else return manager.serverRM();
+    }
+
+    public static class Client{
+
+        private static ClientLoadData manager;
+
+        public static void init(Minecraft client){
+            manager = new ClientLoadData(client,client.getResourceManager());
+        }
+
+        public static void close(){
+            manager = null;
+        }
+
+        public static Minecraft getMinecraft(){
+            if (manager == null) return null;
+            else return manager.minecraft();
+        }
+
+        public static ResourceManager getResourceManager(){
+            if (manager == null) return null;
+            else return manager.ClientRM();
+        }
+
+        public record ClientLoadData(Minecraft minecraft, ResourceManager ClientRM) {
+        }
+    }
+
+    public record ServerLoadData(MinecraftServer server, ResourceManager serverRM){}
+}

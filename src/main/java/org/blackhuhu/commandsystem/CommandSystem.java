@@ -15,10 +15,13 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacksManager;
+import org.blackhuhu.commandsystem.RegistrationManual.ModPackRegister;
 import org.blackhuhu.commandsystem.RegistrationManual.RegistrationRules;
 import org.blackhuhu.commandsystem.Util.AutoRegistry;
 import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Dashboard.KeyBind.KeyAction;
+import org.blackhuhu.commandsystem.Util.DataUtil.LoadDataStorer;
+import org.blackhuhu.commandsystem.Util.DataUtil.ModControlPackRegister;
 
 import java.nio.file.Path;
 
@@ -37,28 +40,29 @@ public class CommandSystem {
         //·þÎñ¶Ë×¢²á
         JsonParsingRegister.register();
         RegistrationRules.Register();
-
+        ModPackRegister.Register();
         AutoRegistry.init();
         // ×¢²á clientOnlyÀà
         modEventBus.addListener(this::clientRegister);
     }
 
     private void clientRegister(final FMLClientSetupEvent event) {
-        ControlPacksManager.Client.init(Minecraft.getInstance());
+        LoadDataStorer.Client.init(Minecraft.getInstance());
         JsonParsingRegister.clientRegister.register();
-
+        ControlPacksManager.Client.init();
     }
 
     @EventBusSubscriber(modid = MODID)
     public static class ServerEvent{
         @SubscribeEvent
         private static void onServerStarting(ServerStartingEvent event) {
-            ControlPacksManager.init(event.getServer());
+            LoadDataStorer.init(event.getServer());
+            ControlPacksManager.init();
         }
 
         @SubscribeEvent
         private static void onServerStopped(ServerStoppedEvent event) {
-            ControlPacksManager.close();
+            LoadDataStorer.close();
         }
         @SubscribeEvent
         private static void onServerTick(ServerTickEvent.Post event) {

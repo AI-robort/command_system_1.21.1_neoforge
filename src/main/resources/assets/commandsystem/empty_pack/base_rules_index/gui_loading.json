@@ -1,0 +1,48 @@
+{
+  "guiLoadingMap": {
+    "MoneyMapMoney": {
+      "path": "textures/money_map_method.png",
+      "originWidth": 32,
+      "originHigh": 48,
+      "properties": {
+        "Money" :{
+          "positionX" : "1",
+          "positionY" : "1",
+          "Width" : "30",
+          "High" : "7"
+        },
+        "Map" : {
+          "positionX" : "1",
+          "positionY" : "9",
+          "Width" : "30",
+          "High" : "30"
+        },
+        "Method": {
+          "positionX" : "1",
+          "positionY" : "40",
+          "Width" : "30",
+          "High" : "8"
+        }
+      }
+    },
+    "FunctionList":{
+      "path": "textures/function.png",
+      "originWidth": 32,
+      "originHigh": 32,
+      "properties": {
+        "Function" : {
+          "positionX" : "6",
+          "positionY" : "1",
+          "Width" : "25",
+          "High" : "30"
+        },
+        "Supply" : {
+          "positionX" : "1",
+          "positionY" : "1",
+          "Width" : "4",
+          "High" : "30"
+        }
+      }
+    }
+  }
+}

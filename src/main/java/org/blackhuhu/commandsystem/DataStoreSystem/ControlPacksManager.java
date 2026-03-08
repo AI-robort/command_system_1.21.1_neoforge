@@ -1,37 +1,48 @@
 package org.blackhuhu.commandsystem.DataStoreSystem;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.packs.resources.ResourceManager;
-import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.DataUtil.ClientLoadData;
-import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.DataUtil.ServerLoadData;
+import org.blackhuhu.commandsystem.Util.FileProcess.BaseFiles;
+import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.DataUtil.ControlPackClient;
+import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.DataUtil.ControlPackServer;
+import org.blackhuhu.commandsystem.Util.DataUtil.ModControlPackRegister;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class ControlPacksManager {
-    private static ServerLoadData manager;
-
-    public static void init(MinecraftServer server){
-        manager = new ServerLoadData(server, server.getResourceManager());
+    private static final Map<String, ControlPackServer> builtin_controlPacks = new HashMap<>();
+    private static BaseFiles baseFiles;
+    public static void init(){
+        baseFiles = new BaseFiles();
     }
 
-    public static void close(){
-        manager = null;
+    public static BaseFiles getBaseFiles() {
+        return baseFiles;
     }
 
     public static class Client{
-        private static ClientLoadData manager;
-
-        public static void init(Minecraft clientMinecraft){
-            manager = new ClientLoadData(clientMinecraft,clientMinecraft.getResourceManager());
+        private static final Map<String, ControlPackClient> builtin_controlPacks = new HashMap<>();
+        private static BaseFiles.BaseFilesClient baseFiles;
+        public static void init(){
+            baseFiles = new BaseFiles.BaseFilesClient();
         }
-
-        public static Minecraft getMinecraft(){
-            return manager.minecraft();
+        public static BaseFiles.BaseFilesClient getBaseFiles() {
+            return baseFiles;
         }
-
-        public static void close(){
-            manager = null;
-        }
-
     }
 
+    public static class ModControlPackList{
+        private static final List<ModControlPackRegister> controlPackList = new ArrayList<>();
+
+        public static void add(ModControlPackRegister packRegister){
+            if (!controlPackList.contains(packRegister)){
+                controlPackList.add(packRegister);
+            }
+        }
+
+        public static List<ModControlPackRegister> getControlPackList(){
+            return controlPackList;
+        }
+    }
 }

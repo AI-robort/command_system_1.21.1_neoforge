@@ -1,7 +1,9 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation;
 
 import com.google.gson.*;
-import org.blackhuhu.commandsystem.Util.FileProcess.JsonLoader;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -17,58 +19,53 @@ public class Script {
     private functionField function_field;
     private eventField event_field;
 
-    public Script(JsonObject script_set,Path base_path){
+    public Script(ResourceManager manager,JsonObject script_set,Path base_path){
 
     }
 
-    public record ImportEntry(Path source, JsonObject data) {}
+    public record ImportEntry(String source, JsonObject data) {}
     private static class importField{
         private final Map<String, List<ImportEntry>> components = new HashMap<>();
-
-        public importField(JsonObject importJson, Path basePath) {
-
+        public importField(ResourceManager manager, Path basePath, JsonObject importJson) {
             if (importJson == null) return;
-
             for (Map.Entry<String, JsonElement> entry : importJson.entrySet()) {
-
-                String fileName = entry.getKey();
+                String path = entry.getKey();
                 JsonElement value = entry.getValue();
-
-                Path filePath = basePath.resolve(fileName);
-
-                JsonObject fileJson = JsonLoader.readObject(filePath);
-
+                JsonObject fileJson = loadFile(manager, basePath, path);
                 if (value.isJsonPrimitive()) {
-
                     String name = value.getAsString();
-
-                    addComponent(name, filePath, fileJson);
-
+                    addComponent(name, path, fileJson);
                 } else if (value.isJsonArray()) {
-
                     JsonArray array = value.getAsJsonArray();
-
                     for (JsonElement element : array) {
-
                         String name = element.getAsString();
-
                         if (!fileJson.has(name)) {
                             throw new RuntimeException(
-                                    "Component '" + name + "' not found in " + fileName
+                                    "Component '" + name + "' not found in " + path
                             );
                         }
-
-                        addComponent(
-                                name,
-                                filePath,
-                                fileJson.getAsJsonObject(name)
-                        );
+                        addComponent(name, path, fileJson.getAsJsonObject(name));
                     }
                 }
             }
         }
+        private JsonObject loadFile(ResourceManager manager, Path basePath, String path) {
+            try {
+                if (path.contains(":")) {
+                    ResourceLocation rl = ResourceLocation.parse(path);
+                    return FileLoader.read(manager,rl,JsonObject.class);
+                } else {
+                    // 外部文件
+                    Path filePath = basePath.resolve(path);
+                    return FileLoader.read(filePath,JsonObject.class);
+                }
 
-        private void addComponent(String name, Path source, JsonObject data) {
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to load import file: " + path, e);
+            }
+        }
+
+        private void addComponent(String name, String source, JsonObject data) {
 
             components
                     .computeIfAbsent(name, k -> new ArrayList<>())
@@ -79,7 +76,7 @@ public class Script {
             return components.get(name);
         }
 
-        public ImportEntry get(String name, Path source) {
+        public ImportEntry get(String name, String source) {
 
             List<ImportEntry> list = components.get(name);
 
@@ -100,7 +97,7 @@ public class Script {
 
 
     }
-
+    
     private static class functionField{
 
     }

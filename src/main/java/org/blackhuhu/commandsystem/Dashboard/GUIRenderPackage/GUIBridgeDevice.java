@@ -4,12 +4,17 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import org.blackhuhu.commandsystem.API.GuiFunction.ComponentBridge;
 import org.jetbrains.annotations.NotNull;
 
+import java.nio.file.Path;
+
 //桥接器，该类的作用是注册进GUI系统中，并连接baseComponent组件系统，作为其引擎调用各个方法
-public class GUIBridgeDevice extends AbstractWidget {
-    public GUIBridgeDevice(int x, int y, int width, int height, Component message) {
-        super(x, y, width, height, message);
+public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
+    private final Path loadGUIPath;
+    public GUIBridgeDevice(Path loadFile) {
+        super(0, 0, 1, 1, Component.nullToEmpty(""));
+        this.loadGUIPath = loadFile;
     }
 
     @Override
@@ -20,5 +25,18 @@ public class GUIBridgeDevice extends AbstractWidget {
     @Override
     protected void updateWidgetNarration(@NotNull NarrationElementOutput narrationElementOutput) {
 
+    }
+
+    @Override
+    public void init(int x, int y, int w, int h) {
+        this.setX(x);
+        this.setY(y);
+        this.width = w;
+        this.height = h;
+        System.out.println(loadGUIPath.toString());
+    }
+
+    public Path getLoadGUIPath() {
+        return loadGUIPath;
     }
 }
