@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
 import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 
@@ -109,9 +110,9 @@ public class LoadDataStorer {
             else return manager.minecraft();
         }
 
-        public static ResourceManager getResourceManager(){
-            if (manager == null) return null;
-            else return manager.ClientRM();
+        public static @NotNull ResourceManager getResourceManager(){
+            if (manager == null) manager = new ClientLoadData(Minecraft.getInstance(),Minecraft.getInstance().getResourceManager());
+            return manager.ClientRM();
         }
 
         public record ClientLoadData(Minecraft minecraft, ResourceManager ClientRM) {

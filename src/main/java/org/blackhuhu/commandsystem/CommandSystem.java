@@ -9,6 +9,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
@@ -49,7 +50,6 @@ public class CommandSystem {
     private void clientRegister(final FMLClientSetupEvent event) {
         LoadDataStorer.Client.init(Minecraft.getInstance());
         JsonParsingRegister.clientRegister.register();
-        ControlPacksManager.Client.init();
     }
 
     @EventBusSubscriber(modid = MODID)
@@ -73,7 +73,6 @@ public class CommandSystem {
 
     @EventBusSubscriber(modid = MODID,value = Dist.CLIENT)
     public static class ClientEvent{
-
         @SubscribeEvent
         private static void registerKeyMappings(RegisterKeyMappingsEvent event) {
             event.register(CommandView.get());
@@ -83,6 +82,11 @@ public class CommandSystem {
         @SubscribeEvent
         private static void onClientTick(ClientTickEvent.Post event) {
             KeyAction.tick();
+        }
+
+        @SubscribeEvent
+        private static void ClientStart(final ClientPlayerNetworkEvent.LoggingIn event){
+            ControlPacksManager.Client.init();
         }
     }
 }

@@ -6,7 +6,9 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Util.DataUtil.ListMapping;
 import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
+import org.blackhuhu.commandsystem.Util.FileStructure.JsonLoadUnit;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ import java.util.List;
 左右键的行为。
  */
 public abstract class BaseComponent implements Component {
+    //装载函数，用来进行自动注册的接口
     @FunctionalInterface
     public interface ComponentBuilder<T extends BaseComponent> {
         T build(
@@ -27,46 +30,17 @@ public abstract class BaseComponent implements Component {
 
     protected BaseComponent parentComponent;
     protected ListMapping<BaseComponent> children = new ListMapping<>();
+    protected Path loadingPath;
 
     public static BaseComponent createComponentFactory(
             BaseComponent parent_component,
-            Path loadJson,
-            JsonObject build_information)
+            Path BaseLoadPlace)
     {
-        RenderInformation.RenderInformationType build_informations =
-                FileLoader.renderInformationType(build_information);
+        List<JsonLoadUnit> components = FileLoader.readList(BaseLoadPlace);
 
-        String actualUsageComponent =
-                ComponentManager.JSONParsing.get(
-                        JsonParsingRegister.USING_COMPONENT,
-                        build_informations.Style(),
-                        "default_Component"
-                );
+        return null;
 
-        BaseComponent this_component =
-                ComponentManager.componentRegistration.create(
-                        actualUsageComponent,
-                        parent_component,
-                        build_informations
-                );
 
-        List<JsonObject> canvasComponents =
-                ComponentManager.JSONParsing.get(
-                        JsonParsingRegister.COMPONENTS,
-                        build_informations.Template(),
-                        new ArrayList<>()
-                );
-
-//        if (canvasComponents != null)
-//        {
-//            for (JsonObject childJson : canvasComponents)
-//            {
-//                BaseComponent childComponent = createComponentFactory(this_component, childJson);
-//                if (childComponent != null) this_component.addComponent(childComponent);
-//            }
-//        }
-
-        return this_component;
     }
 
 

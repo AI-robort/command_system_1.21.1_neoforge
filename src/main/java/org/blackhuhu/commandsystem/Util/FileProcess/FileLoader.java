@@ -9,18 +9,21 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.fml.loading.FMLPaths;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
+import org.blackhuhu.commandsystem.Util.FileStructure.JsonLoadUnit;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
+import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class FileLoader {
 
@@ -28,6 +31,9 @@ public class FileLoader {
 
     private static final Type MAP_TYPE =
             new TypeToken<Map<String, Object>>(){}.getType();
+    private static final Type LOAD_TYPE =
+            new TypeToken<List<JsonLoadUnit>>(){}.getType();
+
     private static final Path ConfigPath = FMLPaths.CONFIGDIR.get().resolve("command_system");
 
     public static RenderInformation.RenderInformationType renderInformationType(JsonObject object){
@@ -42,27 +48,41 @@ public class FileLoader {
         return read(manager,location,RenderInformation.RenderInformationType.class);
     }
 
-    /**
-     * 读取为 Map
-     */
-    public static Map<String, Object> readMap(Path path) {
-
-        return read(path, MAP_TYPE);
-
-    }
 
     /**
      * 读取为 JsonObject（推荐）
      */
     public static JsonObject readObject(Path path) {
-
         return read(path, JsonObject.class);
+    }
 
+    public static List<JsonLoadUnit> readList(Path path){
+        return read(path,LOAD_TYPE);
     }
 
     /**
      * 通用读取方法（核心）
      */
+
+    public static List<Path> DirectoryScanner(Path dir) {
+        return scan(dir, Files::isDirectory);
+    }
+    private static List<Path> scan(Path dir, Predicate<Path> filter) {
+        List<Path> result = new ArrayList<>();
+        if (dir == null) return result;
+        try {
+            createDir(dir);
+            try (Stream<Path> s = Files.list(dir)) {
+                result = s.filter(filter).collect(Collectors.toList());
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return result;
+    }
+
 
     public static <T> T readOrCreate(Path path,
                                      Class<T> type,
@@ -82,10 +102,11 @@ public class FileLoader {
                                      Class<T> type,
                                      T emptyInstance,
                                      ResourceLocation loc,
-                                     ResourceManager manager){
+                                     ResourceManager manager,
+                                     boolean forceOverWrite){
         try {
             //  尝试复制模组资源
-            if (copyResourceToPath(path, manager, loc)) return read(path, type);
+            if (copyResourceToPath(path, manager, loc,forceOverWrite)) return read(path, type);
             //  创建空文件
             createEmpty(path, emptyInstance);
             return emptyInstance;
@@ -105,20 +126,20 @@ public class FileLoader {
     }
     public static boolean copyResourceToPath(Path path,
                                              ResourceManager manager,
-                                             ResourceLocation loc) throws IOException {
+                                             ResourceLocation loc,
+                                             boolean forceOverwrite) throws IOException {
 
         Optional<Resource> resourceOpt = manager.getResource(loc);
-
-        if (resourceOpt.isEmpty()) {
-            return false;
-        }
-
+        if (resourceOpt.isEmpty()) return false;
         Files.createDirectories(path.getParent());
-
+        // 如果文件存在且不允许覆盖
+        if (Files.exists(path) && !forceOverwrite) return false;
         try (InputStream is = resourceOpt.get().open()) {
-            Files.copy(is, path, StandardCopyOption.REPLACE_EXISTING);
+            CopyOption[] options = forceOverwrite
+                    ? new CopyOption[]{StandardCopyOption.REPLACE_EXISTING}
+                    : new CopyOption[]{};
+            Files.copy(is, path, options);
         }
-
         return true;
     }
 
@@ -182,6 +203,14 @@ public class FileLoader {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static Path getConfigPath(FilePath path , String Name){
+        boolean NameIsUseless = (Name == null || Name.isEmpty());
+        if (path == null && NameIsUseless) return ConfigPath;
+        else if(path != null && NameIsUseless) return ConfigPath.resolve(path.get());
+        else if (path == null) return ConfigPath.resolve(Name);
+        else return ConfigPath.resolve(path.get()).resolve(Name);
     }
 
     public static Path getBasePath(FilePath path , String Name){

@@ -24,6 +24,7 @@ public class JsonParsingRegister {
     public static final String Y = "y";
     public static final String W = "w";
     public static final String H = "h";
+    public static final String ROOT = "root";
 
     // ===================== Script 类相关常量 =====================
     public static final String Z_LAYER = "z_layer";

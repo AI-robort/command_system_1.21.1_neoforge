@@ -12,9 +12,12 @@ import java.nio.file.Path;
 //桥接器，该类的作用是注册进GUI系统中，并连接baseComponent组件系统，作为其引擎调用各个方法
 public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
     private final Path loadGUIPath;
+    private final BaseComponent usingComponent;
+
     public GUIBridgeDevice(Path loadFile) {
         super(0, 0, 1, 1, Component.nullToEmpty(""));
         this.loadGUIPath = loadFile;
+        this.usingComponent = BaseComponent.createComponentFactory(null,loadGUIPath);
     }
 
     @Override
@@ -29,10 +32,8 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
 
     @Override
     public void init(int x, int y, int w, int h) {
-        this.setX(x);
-        this.setY(y);
-        this.width = w;
-        this.height = h;
+        this.setX(x);this.setY(y);
+        this.width = w;this.height = h;
         System.out.println(loadGUIPath.toString());
     }
 
