@@ -13,11 +13,14 @@ import java.util.function.Function;
 
 public class ComponentManager {
 
+    //树节点装载函数，通过读取外部文件进行组件树的装载
     public static BaseComponent CreateComponentTree( Path root, String fileName){
         Map<String,Object> props = new HashMap<>();
         Deque<GUIFileIterator> stack = new ArrayDeque<>();
+        Deque<BaseComponent> componentStack = new ArrayDeque<>();
         props.put("path",fileName);
         BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(props));
+        componentStack.push(component);
         if (component instanceof FileNodeComponent fileNodeComponent){
             GUIFileIterator iterator = new GUIFileIterator(root,fileNodeComponent);
             stack.push(iterator);
@@ -26,11 +29,34 @@ public class ComponentManager {
             GUIFileIterator top = stack.peek();
             JsonLoadUnit unit = top.next();
             if (unit != null) {
-                System.out.println(top.getUsingType()+" " + top.parentFinishedCount() + " " +  unit.type());
+                // 父节点遍历结束，弹出组件栈
+                int popCount = top.parentFinishedCount();
+                for(int i = 0; i < popCount; i++){
+                    if(!componentStack.isEmpty()) componentStack.pop();
+                }
+                GUIFileIterator.loadType type = top.getUsingType();
+                if (type == GUIFileIterator.loadType.structure){
+                    BaseComponent create_component = componentRegistration.create(unit.type(),componentStack.peek(),new RenderInformation.LoadInformation(unit.props()));
+                    if (create_component == null) continue;
+                    if (haveChildren(unit)) componentStack.push(create_component);
+                    if (create_component instanceof FileNodeComponent fileNodeComponent) {
+                        GUIFileIterator iterator = new GUIFileIterator(root,fileNodeComponent);
+                        stack.push(iterator);
+                    }
+                }else if (type == GUIFileIterator.loadType.script){
+
+                }else if (type == GUIFileIterator.loadType.style){
+
+                }
+
             }
             else stack.pop();
         }
-        return null;
+        return component;
+    }
+
+    private static boolean haveChildren(JsonLoadUnit unit){
+        return unit.children() != null && !unit.children().isEmpty();
     }
 
 
