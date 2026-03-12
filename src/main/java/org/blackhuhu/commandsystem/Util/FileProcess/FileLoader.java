@@ -9,7 +9,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.fml.loading.FMLPaths;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
-import org.blackhuhu.commandsystem.Util.FileStructure.JsonLoadUnit;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,16 +36,16 @@ public class FileLoader {
 
     private static final Path ConfigPath = FMLPaths.CONFIGDIR.get().resolve("command_system");
 
-    public static RenderInformation.RenderInformationType renderInformationType(JsonObject object){
-        return GSON.fromJson(object, RenderInformation.RenderInformationType.class);
+    public static RenderInformation.LoadInformation renderInformationType(JsonObject object){
+        return GSON.fromJson(object, RenderInformation.LoadInformation.class);
     }
 
-    public static RenderInformation.RenderInformationType renderInformationType(Path path){
-        return read(path, RenderInformation.RenderInformationType.class);
+    public static RenderInformation.LoadInformation renderInformationType(Path path){
+        return read(path, RenderInformation.LoadInformation.class);
     }
 
-    public static RenderInformation.RenderInformationType renderInformationType(ResourceManager manager, ResourceLocation location){
-        return read(manager,location,RenderInformation.RenderInformationType.class);
+    public static RenderInformation.LoadInformation renderInformationType(ResourceManager manager, ResourceLocation location){
+        return read(manager,location, RenderInformation.LoadInformation.class);
     }
 
 
@@ -205,7 +205,7 @@ public class FileLoader {
         }
     }
 
-    public static Path getConfigPath(FilePath path , String Name){
+    public static Path getPath(FilePath path , String Name){
         boolean NameIsUseless = (Name == null || Name.isEmpty());
         if (path == null && NameIsUseless) return ConfigPath;
         else if(path != null && NameIsUseless) return ConfigPath.resolve(path.get());
@@ -213,7 +213,7 @@ public class FileLoader {
         else return ConfigPath.resolve(path.get()).resolve(Name);
     }
 
-    public static Path getBasePath(FilePath path , String Name){
+    public static Path getOrCreateBasePath(FilePath path , String Name){
         boolean NameIsUseless = (Name == null || Name.isEmpty());
         if (path == null && NameIsUseless) return createDir(ConfigPath);
         else if(path != null && NameIsUseless) return createDir(ConfigPath.resolve(path.get()));
@@ -221,7 +221,7 @@ public class FileLoader {
         else return createDir(ConfigPath.resolve(path.get()).resolve(Name));
     }
 
-    public static Path getBaseFile(FilePath path, String Name, boolean overwrite) {
+    public static Path getOrCreateBaseFile(FilePath path, String Name, boolean overwrite) {
         boolean nameIsUseless = (Name == null || Name.isEmpty());
         if (path == null && nameIsUseless) throw new IllegalArgumentException("File name cannot be null or empty");
         else if (path != null && nameIsUseless) return createFile(ConfigPath.resolve(path.get()), overwrite);

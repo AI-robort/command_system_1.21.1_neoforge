@@ -2,13 +2,38 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonObject;
 import org.blackhuhu.commandsystem.CommandSystem;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
+import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.nio.file.Path;
+import java.util.*;
 import java.util.function.Function;
 
 public class ComponentManager {
+
+    public static BaseComponent CreateComponentTree( Path root, String fileName){
+        Map<String,Object> props = new HashMap<>();
+        Deque<GUIFileIterator> stack = new ArrayDeque<>();
+        props.put("path",fileName);
+        BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(props));
+        if (component instanceof FileNodeComponent fileNodeComponent){
+            GUIFileIterator iterator = new GUIFileIterator(root,fileNodeComponent);
+            stack.push(iterator);
+        }
+        while (!stack.isEmpty()){
+            GUIFileIterator top = stack.peek();
+            JsonLoadUnit unit = top.next();
+            if (unit != null) {
+                System.out.println(top.getUsingType()+" " + top.parentFinishedCount() + " " +  unit.type());
+            }
+            else stack.pop();
+        }
+        return null;
+    }
+
+
 
     //json解析注册，
     public static class JSONParsing {
@@ -93,14 +118,6 @@ public class ComponentManager {
 
             }
 
-            if (builder == null) {
-
-                throw new IllegalStateException(
-                        "组件未注册: " + key +
-                                "\n已注册组件: " + REGISTRY.keySet()
-                );
-            }
-
             return builder;
         }
 
@@ -108,11 +125,11 @@ public class ComponentManager {
         public static BaseComponent create(
                 String key,
                 BaseComponent parent,
-                RenderInformation.RenderInformationType jsonType
+                RenderInformation.LoadInformation jsonType
         ) {
-
-            return getComponent(key).build(parent, jsonType);
-
+            return Optional.ofNullable(getComponent(key))
+                    .map(key1 -> key1.build(parent, jsonType))
+                    .orElse(null);
         }
 
         public static void printSize(){

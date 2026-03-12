@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class CustomControlPackageGUI extends Screen {
-    private final GUIBridgeDevice device = new GUIBridgeDevice(LoadDataStorer.getCustomGuiSettingFile("main.json"));
+    private final GUIBridgeDevice device = new GUIBridgeDevice(LoadDataStorer.getCustomGuiSettingPath(""),"main.json");
     public CustomControlPackageGUI() {
         super(Component.nullToEmpty("control pack GUI"));
     }

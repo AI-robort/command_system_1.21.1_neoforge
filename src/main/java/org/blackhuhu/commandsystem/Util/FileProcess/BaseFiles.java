@@ -25,7 +25,7 @@ public class BaseFiles {
         private final Path CustomGuiSetting;
         public BaseFilesClient(){
             super();
-            CustomGuiSetting = FileLoader.getConfigPath(FilePath.CustomGuiSetting,"main.json");
+            CustomGuiSetting = FileLoader.getPath(FilePath.CustomGuiSetting,"main.json");
             try {
                 FileLoader.copyResourceToPath(CustomGuiSetting,
                         LoadDataStorer.Client.getResourceManager(),

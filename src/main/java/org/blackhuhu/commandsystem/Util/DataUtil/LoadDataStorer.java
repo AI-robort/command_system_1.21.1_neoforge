@@ -12,65 +12,65 @@ import java.nio.file.Path;
 public class LoadDataStorer {
 
     public static Path getBuiltinPath(String detail_path){
-        return FileLoader.getBasePath(FilePath.Builtin, detail_path);
+        return FileLoader.getOrCreateBasePath(FilePath.Builtin, detail_path);
     }
 
     public static Path getBuiltinFile(String path){
-        return FileLoader.getBaseFile(FilePath.Builtin, path, false);
+        return FileLoader.getOrCreateBaseFile(FilePath.Builtin, path, false);
     }
 
 
     public static Path getCachePath(String detail_path){
-        return FileLoader.getBasePath(FilePath.Cache, detail_path);
+        return FileLoader.getOrCreateBasePath(FilePath.Cache, detail_path);
     }
 
     public static Path getCacheFile(String path){
-        return FileLoader.getBaseFile(FilePath.Cache, path, false);
+        return FileLoader.getOrCreateBaseFile(FilePath.Cache, path, false);
     }
 
 
     public static Path getCustomPath(String detail_path){
-        return FileLoader.getBasePath(FilePath.Custom, detail_path);
+        return FileLoader.getOrCreateBasePath(FilePath.Custom, detail_path);
     }
 
     public static Path getCustomFile(String path){
-        return FileLoader.getBaseFile(FilePath.Custom, path, false);
+        return FileLoader.getOrCreateBaseFile(FilePath.Custom, path, false);
     }
 
 
     public static Path getKeyWordsPath(String detail_path){
-        return FileLoader.getBasePath(FilePath.KeyWords, detail_path);
+        return FileLoader.getOrCreateBasePath(FilePath.KeyWords, detail_path);
     }
 
     public static Path getKeyWordsFile(String path){
-        return FileLoader.getBaseFile(FilePath.KeyWords, path, false);
+        return FileLoader.getOrCreateBaseFile(FilePath.KeyWords, path, false);
     }
 
 
     public static Path getCustomGuiSettingPath(String detail_path){
-        return FileLoader.getBasePath(FilePath.CustomGuiSetting, detail_path);
+        return FileLoader.getOrCreateBasePath(FilePath.CustomGuiSetting, detail_path);
     }
 
     public static Path getCustomGuiSettingFile(String path){
-        return FileLoader.getBaseFile(FilePath.CustomGuiSetting, path, false);
+        return FileLoader.getOrCreateBaseFile(FilePath.CustomGuiSetting, path, false);
     }
 
 
     public static Path getConfigPath(){
-        return FileLoader.getBasePath(null, null);
+        return FileLoader.getOrCreateBasePath(null, null);
     }
 
     public static Path getConfigFile(String path){
-        return FileLoader.getBaseFile(null, path, false);
+        return FileLoader.getOrCreateBaseFile(null, path, false);
     }
 
 
     public static Path getControlPackPath(String detail_path){
-        return FileLoader.getBasePath(null, detail_path);
+        return FileLoader.getOrCreateBasePath(null, detail_path);
     }
 
     public static Path getControlPackFile(String path){
-        return FileLoader.getBaseFile(null, path, false);
+        return FileLoader.getOrCreateBaseFile(null, path, false);
     }
 
     private static ServerLoadData manager;

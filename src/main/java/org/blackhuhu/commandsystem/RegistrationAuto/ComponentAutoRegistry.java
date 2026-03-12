@@ -56,7 +56,7 @@ public class ComponentAutoRegistry {
 
         Constructor<T> constructor = componentClass.getDeclaredConstructor(
                 BaseComponent.class,
-                RenderInformation.RenderInformationType.class
+                RenderInformation.LoadInformation.class
         );
 
         constructor.setAccessible(true);
@@ -76,7 +76,7 @@ public class ComponentAutoRegistry {
                 MethodType.methodType(
                         BaseComponent.class,
                         BaseComponent.class,
-                        RenderInformation.RenderInformationType.class
+                        RenderInformation.LoadInformation.class
                 ),
 
                 constructorHandle,
@@ -84,7 +84,7 @@ public class ComponentAutoRegistry {
                 MethodType.methodType(
                         componentClass,
                         BaseComponent.class,
-                        RenderInformation.RenderInformationType.class
+                        RenderInformation.LoadInformation.class
                 )
         );
         return (BaseComponent.ComponentBuilder<T>) site.getTarget().invokeExact();

@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.blackhuhu.commandsystem.API.GuiFunction.ComponentBridge;
+import org.blackhuhu.commandsystem.Util.HotUpData.FileWatcher;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -14,10 +15,13 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
     private final Path loadGUIPath;
     private final BaseComponent usingComponent;
 
-    public GUIBridgeDevice(Path loadFile) {
+    public GUIBridgeDevice(Path root,String fileName) {
         super(0, 0, 1, 1, Component.nullToEmpty(""));
-        this.loadGUIPath = loadFile;
-        this.usingComponent = BaseComponent.createComponentFactory(null,loadGUIPath);
+        this.loadGUIPath = root.resolve(fileName);
+        this.usingComponent = ComponentManager.CreateComponentTree(root,fileName);
+
+
+
     }
 
     @Override
@@ -34,10 +38,13 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
     public void init(int x, int y, int w, int h) {
         this.setX(x);this.setY(y);
         this.width = w;this.height = h;
-        System.out.println(loadGUIPath.toString());
     }
 
     public Path getLoadGUIPath() {
         return loadGUIPath;
+    }
+
+    public BaseComponent getUsingComponent() {
+        return usingComponent;
     }
 }

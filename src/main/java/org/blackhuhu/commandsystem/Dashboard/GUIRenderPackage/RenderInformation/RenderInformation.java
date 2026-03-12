@@ -8,20 +8,12 @@ import org.blackhuhu.commandsystem.RegistrationManual.JsonParsingRegister;
 import org.blackhuhu.commandsystem.Util.CheckUtil.ErrorReporter;
 import org.blackhuhu.commandsystem.Util.FileProcess.ImageResource;
 
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 /*
 渲染数据存储，字段名和字段支持字段如下：
-style：{
-
-}
-template:{
-
-}
-script:{
-
-}
  */
 public class RenderInformation {
     public enum Anchor {
@@ -81,9 +73,7 @@ public class RenderInformation {
         public int h = 0;
     }
 
-    public record RenderInformationType(
-            JsonObject Script,
-            JsonObject Style,
-            JsonObject Template
+    public record LoadInformation(
+            Map<String,Object> props
     ){}
 }
