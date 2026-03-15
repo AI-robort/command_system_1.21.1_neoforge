@@ -1,15 +1,17 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
-import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
+import net.minecraft.client.gui.GuiGraphics;
+import org.blackhuhu.commandsystem.API.GuiFunction.*;
 import org.blackhuhu.commandsystem.CommandSystem;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.Function;
 
 public class ComponentManager {
 
@@ -19,10 +21,10 @@ public class ComponentManager {
         Deque<GUIFileIterator> stack = new ArrayDeque<>();
         Deque<BaseComponent> componentStack = new ArrayDeque<>();
         props.put("path",fileName);
-        BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(props));
+        BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(root, props));
         componentStack.push(component);
         if (component instanceof FileNodeComponent fileNodeComponent){
-            GUIFileIterator iterator = new GUIFileIterator(root,fileNodeComponent);
+            GUIFileIterator iterator = new GUIFileIterator(fileNodeComponent);
             stack.push(iterator);
         }
         while (!stack.isEmpty()){
@@ -36,19 +38,18 @@ public class ComponentManager {
                 }
                 GUIFileIterator.loadType type = top.getUsingType();
                 if (type == GUIFileIterator.loadType.structure){
-                    BaseComponent create_component = componentRegistration.create(unit.type(),componentStack.peek(),new RenderInformation.LoadInformation(unit.props()));
+                    BaseComponent create_component = componentRegistration.create(unit.type(),componentStack.peek(),new RenderInformation.LoadInformation(root,unit.props()));
                     if (create_component == null) continue;
                     if (haveChildren(unit)) componentStack.push(create_component);
                     if (create_component instanceof FileNodeComponent fileNodeComponent) {
-                        GUIFileIterator iterator = new GUIFileIterator(root,fileNodeComponent);
+                        GUIFileIterator iterator = new GUIFileIterator(fileNodeComponent);
                         stack.push(iterator);
-                    }
+                    }else create_component.setAssociationFile(top.getStorer());
                 }else if (type == GUIFileIterator.loadType.script){
-
+                    JSONScript.parse(unit.type(), unit.props(), top.getStorer());
                 }else if (type == GUIFileIterator.loadType.style){
-
+                    JSONStyle.parse(unit.type(), unit.props(), top.getStorer());
                 }
-
             }
             else stack.pop();
         }
@@ -60,35 +61,101 @@ public class ComponentManager {
     }
 
 
+    public static class JSONScript {
 
-    //json解析注册，
-    public static class JSONParsing {
-        // key -> 解析函数
-        private static final Map<String, Function<JsonObject, Object>> registry = new HashMap<>();
+        private static final Map<String, JsonFieldLoader> LOADERS = new HashMap<>();
+        private static final Map<String, BuiltinFunction> FUNCTIONS = new HashMap<>();
+        private static CustomFunction uppercaseParser;
 
-        public static void register(String key, Function<JsonObject, Object> parser) {
-            registry.put(key, parser);
+        public static void register(String type, JsonFieldLoader loader) {
+            LOADERS.put(type, loader);
         }
-        /**
-         * 从 JSON 数据中读取值，如果失败返回默认值
-         * @param key 注册时使用的 key
-         * @param object JSON 数据
-         * @param defaultValue 默认值
-         * @param <T> 返回值类型
-         * @return 解析后的值或默认值
-         */
+
+        public static void parse(String type, Map<String, ?> props, FileNodeComponent component) {
+            JsonFieldLoader loader = LOADERS.get(type);
+            if (loader != null) loader.load(type, props, component);
+        }
+
+        public static void registerFunction(String key, BuiltinFunction function) {
+            FUNCTIONS.put(key, function);
+        }
+
+        public static void runFunction(String key, FileNodeComponent node, @NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            if (key == null || key.isEmpty()) return;
+            char first = key.charAt(0);
+            // 首字母大写 → 走另一套解析
+            if (Character.isUpperCase(first)) {
+                if (uppercaseParser != null) uppercaseParser.run(key, node);
+                return;
+            }
+            BuiltinFunction function = FUNCTIONS.get(key);
+            if (function != null) function.run( node);
+        }
+
+
+    }
+
+    public static class JSONStyle {
+
+        // type -> loader（你原本的结构）
+        private static final Map<String, JsonFieldLoader> LOADERS = new HashMap<>();
+
+        // readerName -> reader
+        private static final Map<String, JsonTypeReader<?>> TYPE_READERS = new HashMap<>();
+
+        // key -> readerName
+        private static final Map<String, String> KEY_MAPPING = new HashMap<>();
+
+
+        /* ---------- loader注册 ---------- */
+
+        public static void register(String type, JsonFieldLoader loader) {
+            LOADERS.put(type, loader);
+        }
+
+        public static void parse(String type, Map<String, ?> props, FileNodeComponent component) {
+            JsonFieldLoader loader = LOADERS.get(type);
+            if (loader != null) {
+                loader.load(type, props, component);
+            }
+        }
+
+
+        /* ---------- reader注册 ---------- */
+
+        public static <T> void registerTypeReader(String name, JsonTypeReader<T> reader) {
+            TYPE_READERS.put(name, reader);
+        }
+
+        public static void registerKey(String key, String readerName) {
+            KEY_MAPPING.put(key, readerName);
+        }
+
+
+        /* ---------- 读取字段 ---------- */
+
         @SuppressWarnings("unchecked")
-        public static <T> T get(String key, JsonObject object, T defaultValue) {
-            if (!registry.containsKey(key) || object == null) {
+        public static <T> T read(Map<String, JsonElement> props, String key, T defaultValue) {
+
+            JsonElement element = props.get(key);
+
+            if (element == null || element.isJsonNull()) {
                 return defaultValue;
             }
-            try {
-                Object value = registry.get(key).apply(object);
-                if (value == null) return defaultValue;
-                return (T) value;
-            } catch (Exception e) {
+
+            String readerName = KEY_MAPPING.get(key);
+            if (readerName == null) {
                 return defaultValue;
             }
+
+            JsonTypeReader<T> reader =
+                    (JsonTypeReader<T>) TYPE_READERS.get(readerName);
+
+            if (reader == null) {
+                return defaultValue;
+            }
+
+            return reader.read(element, defaultValue);
         }
     }
 
@@ -129,21 +196,18 @@ public class ComponentManager {
             REGISTER_SOURCE.put(key, caller);
         }
 
+        public static boolean containsKey(String key){
+            return REGISTRY.containsKey(key);
+        }
 
         public static BaseComponent.ComponentBuilder<?> getComponent(String key) {
-
             if (key == null || key.isEmpty())
                 throw new IllegalArgumentException("组件key不能为空");
-
             BaseComponent.ComponentBuilder<?> builder = REGISTRY.get(key);
-
             if (builder == null && !key.contains(":")) {
-
                 String fullKey = CommandSystem.MODID + ":" + key;
                 builder = REGISTRY.get(fullKey);
-
             }
-
             return builder;
         }
 

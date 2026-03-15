@@ -1,6 +1,5 @@
 package org.blackhuhu.commandsystem.Util.FileProcess;
 
-import com.mojang.datafixers.util.Pair;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 
@@ -26,7 +25,8 @@ public class GUIFileIterator implements Iterator<JsonLoadUnit> {
         }
     }
 
-    private final Iterator<JsonLoadUnit> fileIterator;
+    private Iterator<JsonLoadUnit> fileIterator;
+    private final List<JsonLoadUnit> fileInformation;
     private final Deque<Iterator<JsonLoadUnit>> stack = new ArrayDeque<>();
     private int depth = 0;
     private int lastDepth = 0;
@@ -35,16 +35,19 @@ public class GUIFileIterator implements Iterator<JsonLoadUnit> {
     private loadType usingType = loadType.nullLoad;
     private JsonLoadUnit next;
 
-    private final String fileName;
+    private final FileNodeComponent componentStorer;
 
-    public GUIFileIterator(Path root, FileNodeComponent component){
-        fileName = component.getLoad_file_name();
-        List<JsonLoadUnit> fileInformation = FileLoader.readList(root.resolve(fileName));
+    public GUIFileIterator( FileNodeComponent component){
+        componentStorer = component;
+        fileInformation = FileLoader.readList(component.getLoad_file_path());
         fileIterator = fileInformation.iterator();
     }
 
     public String getFileName(){
-        return fileName;
+        return componentStorer.getLoad_file_name();
+    }
+    public FileNodeComponent getStorer(){
+        return componentStorer;
     }
 
     @Override
@@ -92,6 +95,18 @@ public class GUIFileIterator implements Iterator<JsonLoadUnit> {
         return parentFinished;
     }
 
+    public void init() {
+        // 重建主迭代器
+        fileIterator = fileInformation.iterator();
+        // 清空子节点栈
+        stack.clear();
+        // 重置状态
+        depth = 0;
+        lastDepth = 0;
+        parentFinished = 0;
+        usingType = loadType.nullLoad;
+        next = null;
+    }
 
     public loadType getUsingType(){
         return usingType;

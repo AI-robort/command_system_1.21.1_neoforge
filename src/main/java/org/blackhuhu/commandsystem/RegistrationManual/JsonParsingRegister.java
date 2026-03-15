@@ -56,110 +56,12 @@ public class JsonParsingRegister {
     public static final String COMPONENTS = "components";
 
     public static void register() {
-// --------------- 浮点型字段解析 ---------------
-        ComponentManager.JSONParsing.register(X, json -> json.has(X) ? json.get(X).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(Y, json -> json.has(Y) ? json.get(Y).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(W, json -> json.has(W) ? json.get(W).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(H, json -> json.has(H) ? json.get(H).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(LEFT, json -> json.has(LEFT) ? json.get(LEFT).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(RIGHT, json -> json.has(RIGHT) ? json.get(RIGHT).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(TOP, json -> json.has(TOP) ? json.get(TOP).getAsFloat() : null);
-        ComponentManager.JSONParsing.register(BOTTOM, json -> json.has(BOTTOM) ? json.get(BOTTOM).getAsFloat() : null);
 
-        // --------------- 整型字段解析 ---------------
-        ComponentManager.JSONParsing.register(Z_LAYER, json -> json.has(Z_LAYER) ? json.get(Z_LAYER).getAsInt() : null);
-        ComponentManager.JSONParsing.register(MAX_WIDTH, json -> json.has(MAX_WIDTH) ? json.get(MAX_WIDTH).getAsInt() : null);
-        ComponentManager.JSONParsing.register(MAX_HEIGHT, json -> json.has(MAX_HEIGHT) ? json.get(MAX_HEIGHT).getAsInt() : null);
-        ComponentManager.JSONParsing.register(MIN_WIDTH, json -> json.has(MIN_WIDTH) ? json.get(MIN_WIDTH).getAsInt() : null);
-        ComponentManager.JSONParsing.register(MIN_HEIGHT, json -> json.has(MIN_HEIGHT) ? json.get(MIN_HEIGHT).getAsInt() : null);
-        ComponentManager.JSONParsing.register(BACKGROUND_COLOR, json -> json.has(BACKGROUND_COLOR) ? json.get(BACKGROUND_COLOR).getAsInt() : null);
-
-        // --------------- Anchor枚举解析 ---------------
-        ComponentManager.JSONParsing.register(ANCHOR, json -> {
-            if (!json.has(ANCHOR)) return null;
-            String anchorStr = json.get(ANCHOR).getAsString();
-            try {
-                // 兼容JSON中小写/下划线格式，转为枚举大写格式
-                return RenderInformation.Anchor.valueOf(anchorStr.toUpperCase().replace("_", ""));
-            } catch (IllegalArgumentException e) {
-                return null; // 解析失败返回null，由get方法返回默认值
-            }
-        });
-
-        // --------------- 字符串字段解析 ---------------
-        ComponentManager.JSONParsing.register(ID, json -> json.has(ID) ? json.get(ID).getAsString() : null);
-        // --------------- map字段解析 ---------------
     }
     @OnlyIn(Dist.CLIENT)
     public static class clientRegister{
         public static void register(){
-            ComponentManager.JSONParsing.register(USING_COMPONENT, json -> json.has(USING_COMPONENT) ? json.get(USING_COMPONENT).getAsString() : null);
-            ComponentManager.JSONParsing.register(DECORATIONS, json ->
-                    json.has(DECORATIONS) && json.get(DECORATIONS).isJsonArray()
-                            ? SafeLoad.clientLoad.decorationSafe(json.getAsJsonArray(DECORATIONS))
-                            : null
-            );
-            ComponentManager.JSONParsing.register(
-                    COMPONENTS,
-                    json -> {
-                        List<JsonObject> result = new ArrayList<>();
-                        /*
-                         * 2. gui_components
-                         */
-                        if (json.has(GUI_COMPONENTS))
-                        {
-                            JsonElement element = json.get(GUI_COMPONENTS);
 
-                            if (element.isJsonArray())
-                            {
-                                JsonArray array = element.getAsJsonArray();
-
-                                for (JsonElement e : array)
-                                {
-                                    if (e.isJsonObject()) result.add(e.getAsJsonObject());
-                                }
-                            }
-                        }
-
-                        /*
-                         * 3. gui_path
-                         */
-                        if (json.has(GUI_PATH))
-                        {
-                            JsonElement element = json.get(GUI_PATH);
-
-                            if (element.isJsonArray())
-                            {
-                                JsonArray pathArray = element.getAsJsonArray();
-
-                                for (JsonElement e : pathArray)
-                                {
-                                    if (!e.isJsonPrimitive()) continue;
-
-                                    String path = e.getAsString();
-
-                                    JsonObject fileJson = FileLoader.readObject(ControllerManager.Client.getUsingPackPath(path));
-
-                                    result.add(fileJson);
-                                }
-                            }
-                        }
-
-                        return result.isEmpty() ? null : result;
-                    }
-            );
-
-            ComponentManager.JSONParsing.register(ACTION, json ->
-                    json.has(ACTION) && json.get(ACTION).isJsonObject()
-                            ? SafeLoad.clientLoad.actionSafe(json.getAsJsonObject(ACTION))
-                            : null
-            );
-
-            ComponentManager.JSONParsing.register(TEXTURE, json -> {
-                String location = json.has(LOCATION) ? json.get(LOCATION).getAsString() : null;
-                String path = json.has(PATH) ? json.get(PATH).getAsString() : null;
-                return SafeLoad.clientLoad.ImageSafe(path, location);
-            });
         }
 
     }

@@ -47,9 +47,11 @@ public class RenderInformation {
         public ComputedLocation locationCache = new ComputedLocation();
 
         public Decoration(JsonObject readInformation){
-            this.resource =  ComponentManager.JSONParsing.get(JsonParsingRegister.TEXTURE, readInformation, ImageResource.loadAsync(Objects.requireNonNull(ResourceLocation.tryBuild(CommandSystem.MODID, "textures/empty.png"))));
-            this.zLayer = ComponentManager.JSONParsing.get(JsonParsingRegister.Z_LAYER, readInformation, 0);
+//            this.resource =  ComponentManager.JSONStyle.get(JsonParsingRegister.TEXTURE, readInformation, ImageResource.loadAsync(Objects.requireNonNull(ResourceLocation.tryBuild(CommandSystem.MODID, "textures/empty.png"))));
+//            this.zLayer = ComponentManager.JSONStyle.get(JsonParsingRegister.Z_LAYER, readInformation, 0);
 
+            this.resource =ImageResource.loadAsync(Objects.requireNonNull(ResourceLocation.tryBuild(CommandSystem.MODID, "textures/empty.png")));  //ComponentManager.JSONStyle.get(JsonParsingRegister.TEXTURE, readInformation, ImageResource.loadAsync(Objects.requireNonNull(ResourceLocation.tryBuild(CommandSystem.MODID, "textures/empty.png"))));
+            this.zLayer = 0; //ComponentManager.JSONStyle.get(JsonParsingRegister.Z_LAYER, readInformation, 0);
         }
         // Getter·½·¨
         public ResourceLocation getTexture() {
@@ -74,6 +76,7 @@ public class RenderInformation {
     }
 
     public record LoadInformation(
+            Path root,
             Map<String,Object> props
     ){}
 }

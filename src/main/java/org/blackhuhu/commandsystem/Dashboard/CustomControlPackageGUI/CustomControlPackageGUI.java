@@ -64,5 +64,9 @@ public class CustomControlPackageGUI extends Screen {
 
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
-
+    @Override
+    public void onClose() {
+        super.onClose();
+        device.close();
+    }
 }

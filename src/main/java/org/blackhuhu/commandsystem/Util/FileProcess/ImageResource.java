@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public final class ImageResource implements AutoCloseable {
 
     /* =========================================================
-       全局管理器
+       全局管理器,多线程图片加载函数
        ========================================================= */
 
     private static final class Manager {

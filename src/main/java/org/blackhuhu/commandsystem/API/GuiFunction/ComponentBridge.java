@@ -5,4 +5,6 @@ public interface ComponentBridge {
 
     void init(int x,int y,int w,int h);
 
+    void close();
+
 }

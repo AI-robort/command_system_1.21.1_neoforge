@@ -14,5 +14,7 @@ public interface Component {
     //核心函数，负责获得组件值，该值层层递进，负责用于进行组件数值收集
     Map<String,String> getValue();
 
+    void close();
+
 
 }

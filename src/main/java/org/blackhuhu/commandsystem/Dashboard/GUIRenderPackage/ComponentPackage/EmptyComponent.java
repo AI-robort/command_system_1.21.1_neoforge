@@ -11,7 +11,6 @@ public class EmptyComponent extends BaseComponent {
 
     public EmptyComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations) {
         super(parent_component, build_informations);
-        System.out.println("空组件正常生成");
     }
 
     @Override

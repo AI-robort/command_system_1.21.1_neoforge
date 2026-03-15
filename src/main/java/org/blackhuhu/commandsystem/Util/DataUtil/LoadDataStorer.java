@@ -4,9 +4,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.blackhuhu.commandsystem.DataStoreSystem.ControlPacks.FilePath;
+import org.blackhuhu.commandsystem.Util.CheckUtil.ErrorReporter;
 import org.blackhuhu.commandsystem.Util.FileProcess.FileLoader;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.FileWatcherService;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
 public class LoadDataStorer {
@@ -97,9 +100,36 @@ public class LoadDataStorer {
 
         private static ClientLoadData manager;
 
+        private static FileWatcherService watcherService;
+
         public static void init(Minecraft client){
             manager = new ClientLoadData(client,client.getResourceManager());
+            try {
+                watcherService = FileWatcherService.startWatch();
+            }catch (IOException e) {
+                watcherService = null;
+                ErrorReporter.log("ÎÄ¼þ¼àÌý´íÎó",e,true);
+            }
         }
+        public static void addWatcher(Path file, Runnable callback) {
+            if (watcherService == null) return;
+            try {
+                watcherService.register(file, callback);
+            } catch (IOException e) {
+                ErrorReporter.log("ÎÄ¼þ¼àÌý×¢²áÊ§°Ü: " + file, e, true);
+            }
+        }
+        public static void unregister(Path file, Runnable callback) {
+            if (watcherService == null) return;
+            watcherService.unregister(file, callback);
+        }
+        public static void unregister(Path file) {
+
+            if (watcherService == null) return;
+
+            watcherService.unregister(file, null);
+        }
+
 
         public static void close(){
             manager = null;

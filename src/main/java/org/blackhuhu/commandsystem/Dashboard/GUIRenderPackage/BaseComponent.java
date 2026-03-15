@@ -2,6 +2,9 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
+import org.blackhuhu.commandsystem.API.GuiFunction.CustomFunction;
+import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.util.ArrayList;
@@ -15,7 +18,7 @@ import java.util.function.Function;
 它会保存自己的父节点，与所有的子节点，并且记录点击
 左右键的行为。
  */
-public abstract class BaseComponent implements Component {
+public abstract class BaseComponent implements Component, Node {
     //装载函数，用来进行自动注册的接口
     @FunctionalInterface
     public interface ComponentBuilder<T extends BaseComponent> {
@@ -26,45 +29,34 @@ public abstract class BaseComponent implements Component {
     }
 
     protected List<BaseComponent> structure = new ArrayList<>();
+    protected Map<String, JsonElement> style = new HashMap<>();
+    protected Map<String, JsonElement> StyleCache = new HashMap<>();
+    protected FileNodeComponent associationFile = null;
 
     public void addStructure(BaseComponent component) {
         if (component != null) structure.add(component);
     }
-    protected Map<String, JsonElement> style = new HashMap<>();
-
     public void addStyle(String keyName, JsonElement element) {
         if (keyName != null && element != null) style.put(keyName, element);
     }
     public void addStyle( Map<String, JsonElement> styles) {
         if (styles != null ) style.putAll(styles);
     }
-
-    protected Map<String, Function<?, ?>> functionLoad = new HashMap<>();
-
-    public void addFunction(String name, Function<?, ?> function) {
-        if (name != null && function != null) functionLoad.put(name, function);
-    }
-
-    public void addFunction(Map<String,Function<?, ?>> functions){
-        if (functions != null) functionLoad.putAll(functions);
-    }
-
-    protected Map<String, List<String>> events = new HashMap<>();
-
-    public void addEvent(String eventName, String functionName) {
-        if (eventName == null || functionName == null) return;
-        events.computeIfAbsent(eventName, k -> new ArrayList<>()).add(functionName);
-    }
-
-    public void addEvent(String eventName, List<String> functionNames) {
-        if (eventName == null || functionNames == null) return;
-        events.computeIfAbsent(eventName, k -> new ArrayList<>()).addAll(functionNames);
-    }
-
     public BaseComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations){
+        if (parent_component != null) parent_component.addStructure(this);
+
+    }
+    public void setAssociationFile(FileNodeComponent file){
+        this.associationFile = file;
+    }
+    public void UpData(String type,Map<String,Object> props){
 
     }
 
-
-
+    @Override
+    public void close(){
+        for (BaseComponent component:  this.structure){
+            component.close();
+        }
+    }
 }
