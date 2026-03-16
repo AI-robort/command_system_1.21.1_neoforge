@@ -37,7 +37,7 @@ public class GUIFileIterator implements Iterator<JsonLoadUnit> {
 
     private final FileNodeComponent componentStorer;
 
-    public GUIFileIterator( FileNodeComponent component){
+    public GUIFileIterator(FileNodeComponent component){
         componentStorer = component;
         fileInformation = FileLoader.readList(component.getLoad_file_path());
         fileIterator = fileInformation.iterator();

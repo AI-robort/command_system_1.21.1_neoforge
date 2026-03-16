@@ -1,5 +1,6 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import org.blackhuhu.commandsystem.CommandSystem;
@@ -77,6 +78,6 @@ public class RenderInformation {
 
     public record LoadInformation(
             Path root,
-            Map<String,Object> props
+            Map<String, JsonElement> props
     ){}
 }

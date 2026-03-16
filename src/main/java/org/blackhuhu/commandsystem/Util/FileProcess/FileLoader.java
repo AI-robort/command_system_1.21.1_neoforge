@@ -117,12 +117,14 @@ public class FileLoader {
     }
 
     public static <T> T read(Path path, Type type) {
-        try (Reader reader = Files.newBufferedReader(path)) {
-            return GSON.fromJson(reader, type);
+        try {
+            //System.out.println("size=" + Files.size(path));
+            try (Reader reader = Files.newBufferedReader(path)) {
+                return GSON.fromJson(reader, type);
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-
     }
     public static boolean copyResourceToPath(Path path,
                                              ResourceManager manager,

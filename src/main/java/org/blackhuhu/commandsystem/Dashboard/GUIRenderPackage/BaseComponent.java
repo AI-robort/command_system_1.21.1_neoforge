@@ -1,17 +1,13 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonElement;
+import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
-import org.blackhuhu.commandsystem.API.GuiFunction.CustomFunction;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
+import java.util.*;
 
 /*
 组件基类，该类的作用是作为顶层类管理内部类具体行为
@@ -28,28 +24,46 @@ public abstract class BaseComponent implements Component, Node {
         );
     }
 
-    protected List<BaseComponent> structure = new ArrayList<>();
-    protected Map<String, JsonElement> style = new HashMap<>();
-    protected Map<String, JsonElement> StyleCache = new HashMap<>();
-    protected FileNodeComponent associationFile = null;
+    private final List<BaseComponent> structure = new ArrayList<>();
+    private final Map<String, JsonElement> props;
+    private final String type;
 
-    public void addStructure(BaseComponent component) {
+    @Override
+    public String getType(){return type;}
+
+    @Override
+    public List<BaseComponent> getChildren() {return structure;}
+
+    @Override
+    public Map<String, JsonElement> getProps() {return props;}
+
+    protected Map<String, JsonElement> StyleCache = new HashMap<>();
+
+    protected FileNodeComponent associationFile = null;
+    protected final BaseComponent parent_component;
+
+    private void addStructure(BaseComponent component) {
         if (component != null) structure.add(component);
     }
-    public void addStyle(String keyName, JsonElement element) {
-        if (keyName != null && element != null) style.put(keyName, element);
+    protected void addStyle(String keyName, JsonElement element) {
+        if (keyName != null && element != null) StyleCache.put(keyName, element);
     }
-    public void addStyle( Map<String, JsonElement> styles) {
-        if (styles != null ) style.putAll(styles);
+    protected void addStyle( Map<String, JsonElement> styles) {
+        if (styles != null ) StyleCache.putAll(styles);
     }
     public BaseComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations){
+        this. parent_component = parent_component;
         if (parent_component != null) parent_component.addStructure(this);
-
+        RegisterComponent annotation = getClass().getAnnotation(RegisterComponent.class);
+        this.type = annotation != null ? annotation.name() : "unknown";
+        this.props = new HashMap<>(build_informations.props());
     }
+
+
     public void setAssociationFile(FileNodeComponent file){
         this.associationFile = file;
     }
-    public void UpData(String type,Map<String,Object> props){
+    public void UpDataProp(String type, Map<String,Object> props){
 
     }
 
@@ -58,5 +72,7 @@ public abstract class BaseComponent implements Component, Node {
         for (BaseComponent component:  this.structure){
             component.close();
         }
+        this.structure.clear();
+        this.props.clear();
     }
 }

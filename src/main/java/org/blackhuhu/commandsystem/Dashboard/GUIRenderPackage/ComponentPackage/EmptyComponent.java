@@ -1,5 +1,6 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage;
 
+import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;

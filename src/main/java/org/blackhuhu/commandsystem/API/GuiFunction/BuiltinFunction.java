@@ -1,10 +1,9 @@
 package org.blackhuhu.commandsystem.API.GuiFunction;
 
-import net.minecraft.client.gui.GuiGraphics;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
-import org.jetbrains.annotations.NotNull;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.EventData;
 
 @FunctionalInterface
-public interface BuiltinFunction {
-    void run(FileNodeComponent node);
+public interface BuiltinFunction<T extends EventData> {
+    void run(FileNodeComponent node, T event);
 }

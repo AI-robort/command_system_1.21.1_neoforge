@@ -1,5 +1,6 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage;
 
+import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
@@ -8,36 +9,32 @@ import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
 
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.function.Consumer;
+
 @RegisterComponent(name = "file_node")
 public class FileNodeComponent extends BaseComponent {
     private final String load_file_name;
-
     private final Path Load_file_path;
-
-    private final Runnable runnable;
 
     public FileNodeComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations) {
         super(parent_component, build_informations);
-        this.load_file_name =(String) build_informations.props().get("path");
+        this.load_file_name = getProps().get("path").getAsString();
         this.Load_file_path = build_informations.root().resolve(load_file_name);
-        runnable = this::run;
-        LoadDataStorer.Client.addWatcher(this.Load_file_path,runnable);
+        LoadDataStorer.Client.addWatcher(this.Load_file_path,this::run);
     }
+    //重载函数，在文件更新位置之后
+    private void run(Long modification_time){
+        System.out.println("修改时间" + modification_time);
+        GUIFileIterator iterator = new GUIFileIterator(this);
 
-    private void run(){
-        System.out.println("更新"+ this.Load_file_path);
+
     }
 
     @Override
     public void close() {
         super.close();
-        LoadDataStorer.Client.unregister(this.Load_file_path,this.runnable);
+        LoadDataStorer.Client.unregister(this.Load_file_path,this::run);
     }
-
-    public Runnable getRunnable(){
-        return runnable;
-    }
-
 
     @Override
     public void init(int x, int y, int w, int h) {

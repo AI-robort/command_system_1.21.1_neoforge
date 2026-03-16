@@ -1,6 +1,12 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 
+import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /*
 虚拟节点控制，每次文件更新都会重建一次虚拟节点树，
@@ -8,5 +14,25 @@ import org.blackhuhu.commandsystem.API.GuiFunction.Node;
  */
 public class VNode implements Node {
 
-    
+    private String type;
+
+    private final Map<String, JsonElement> props = new HashMap<>();
+
+    private final List<VNode> children = new ArrayList<>();
+
+    @Override
+    public String getType() {
+        return type;
+    }
+
+    @Override
+    public Map<String, JsonElement> getProps() {
+        return props;
+    }
+
+    @Override
+    public List<VNode> getChildren() {
+        return children;
+    }
+
 }

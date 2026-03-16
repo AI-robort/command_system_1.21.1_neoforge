@@ -1,26 +1,27 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonElement;
-import net.minecraft.client.gui.GuiGraphics;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import org.blackhuhu.commandsystem.API.GuiFunction.*;
 import org.blackhuhu.commandsystem.CommandSystem;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
-import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.BiConsumer;
 
 public class ComponentManager {
 
     //树节点装载函数，通过读取外部文件进行组件树的装载
     public static BaseComponent CreateComponentTree( Path root, String fileName){
-        Map<String,Object> props = new HashMap<>();
+        Map<String,JsonElement> props = new HashMap<>();
         Deque<GUIFileIterator> stack = new ArrayDeque<>();
         Deque<BaseComponent> componentStack = new ArrayDeque<>();
-        props.put("path",fileName);
+        props.put("path",new JsonPrimitive(fileName));
         BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(root, props));
         componentStack.push(component);
         if (component instanceof FileNodeComponent fileNodeComponent){
@@ -64,7 +65,10 @@ public class ComponentManager {
     public static class JSONScript {
 
         private static final Map<String, JsonFieldLoader> LOADERS = new HashMap<>();
-        private static final Map<String, BuiltinFunction> FUNCTIONS = new HashMap<>();
+        private static final Map<
+                String,
+                Map<Class<? extends EventData>, BuiltinFunction<? extends EventData>>
+                > FUNCTIONS = new HashMap<>();
         private static CustomFunction uppercaseParser;
 
         public static void register(String type, JsonFieldLoader loader) {
@@ -76,24 +80,49 @@ public class ComponentManager {
             if (loader != null) loader.load(type, props, component);
         }
 
-        public static void registerFunction(String key, BuiltinFunction function) {
-            FUNCTIONS.put(key, function);
+        public static <T extends EventData> void registerFunction(
+                String key,
+                Class<T> eventType,
+                BuiltinFunction<T> function
+        ) {
+            FUNCTIONS
+                    .computeIfAbsent(key, k -> new HashMap<>())
+                    .put(eventType, function);
         }
 
-        public static void runFunction(String key, FileNodeComponent node, @NotNull GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        @SuppressWarnings("unchecked")
+        public static <T extends EventData> void runFunction(
+                String key,
+                FileNodeComponent node,
+                T event
+        ) {
+
             if (key == null || key.isEmpty()) return;
             char first = key.charAt(0);
-            // 首字母大写 → 走另一套解析
             if (Character.isUpperCase(first)) {
-                if (uppercaseParser != null) uppercaseParser.run(key, node);
+                if (uppercaseParser != null) {
+                    try {
+                        uppercaseParser.run(key, node, event);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
                 return;
             }
-            BuiltinFunction function = FUNCTIONS.get(key);
-            if (function != null) function.run( node);
+
+            Map<Class<? extends EventData>, BuiltinFunction<? extends EventData>> map = FUNCTIONS.get(key);
+            if (map == null) return;
+            BuiltinFunction<? extends EventData> raw = map.get(event.getClass());
+            if (raw == null) return;
+            BuiltinFunction<T> function = (BuiltinFunction<T>) raw;
+            try {
+                function.run(node, event);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
-
-
     }
+
 
     public static class JSONStyle {
 

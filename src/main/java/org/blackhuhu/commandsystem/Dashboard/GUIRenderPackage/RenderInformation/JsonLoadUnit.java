@@ -7,6 +7,6 @@ import com.google.gson.JsonElement;
 
 public record JsonLoadUnit(
         String type,
-        Map<String,Object> props,
+        Map<String,JsonElement> props,
         List<JsonLoadUnit> children
 ) {}

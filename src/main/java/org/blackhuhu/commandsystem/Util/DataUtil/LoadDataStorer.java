@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.function.Consumer;
 
 public class LoadDataStorer {
 
@@ -111,7 +112,7 @@ public class LoadDataStorer {
                 ErrorReporter.log("ÎÄ¼þ¼àÌý´íÎó",e,true);
             }
         }
-        public static void addWatcher(Path file, Runnable callback) {
+        public static void addWatcher(Path file, Consumer<Long> callback) {
             if (watcherService == null) return;
             try {
                 watcherService.register(file, callback);
@@ -119,7 +120,7 @@ public class LoadDataStorer {
                 ErrorReporter.log("ÎÄ¼þ¼àÌý×¢²áÊ§°Ü: " + file, e, true);
             }
         }
-        public static void unregister(Path file, Runnable callback) {
+        public static void unregister(Path file, Consumer<Long> callback) {
             if (watcherService == null) return;
             watcherService.unregister(file, callback);
         }
