@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
@@ -17,7 +18,7 @@ import java.util.*;
 public abstract class BaseComponent implements Component, Node {
     //装载函数，用来进行自动注册的接口
     @FunctionalInterface
-    public interface ComponentBuilder<T extends BaseComponent> {
+    public interface NodeFactory<T extends BaseComponent> {
         T build(
                 BaseComponent parent,
                 RenderInformation.LoadInformation jsonType
@@ -36,6 +37,7 @@ public abstract class BaseComponent implements Component, Node {
 
     @Override
     public Map<String, JsonElement> getProps() {return props;}
+
 
     protected Map<String, JsonElement> StyleCache = new HashMap<>();
 
@@ -57,6 +59,10 @@ public abstract class BaseComponent implements Component, Node {
         RegisterComponent annotation = getClass().getAnnotation(RegisterComponent.class);
         this.type = annotation != null ? annotation.name() : "unknown";
         this.props = new HashMap<>(build_informations.props());
+    }
+    @Override
+    public BaseComponent getParent(){
+        return this.parent_component;
     }
 
 

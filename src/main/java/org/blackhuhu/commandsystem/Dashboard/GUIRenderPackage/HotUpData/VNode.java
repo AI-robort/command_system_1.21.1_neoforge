@@ -2,6 +2,8 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 
 import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,11 +16,23 @@ import java.util.Map;
  */
 public class VNode implements Node {
 
-    private String type;
+    private final String type;
 
     private final Map<String, JsonElement> props = new HashMap<>();
 
+    private final VNode parent;
     private final List<VNode> children = new ArrayList<>();
+
+    public VNode(
+            String key,
+            VNode parent,
+            RenderInformation.LoadInformation jsonType
+    ){
+        this.type = key;
+        this.parent = parent;
+        parent.getChildren().add(this);
+        this.props.putAll(jsonType.props());
+    }
 
     @Override
     public String getType() {
@@ -33,6 +47,11 @@ public class VNode implements Node {
     @Override
     public List<VNode> getChildren() {
         return children;
+    }
+
+    @Override
+    public Node getParent() {
+        return parent;
     }
 
 }

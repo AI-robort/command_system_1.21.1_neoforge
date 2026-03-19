@@ -10,7 +10,7 @@ public interface Component {
     //是否可被渲染，该组件返回该组件内容是否该被渲染
     boolean canBeRender();
     //获得上级组件，该组件返回的是自身组件的父节点
-    <T extends BaseComponent> T getParent();
+
     //核心函数，负责获得组件值，该值层层递进，负责用于进行组件数值收集
     Map<String,String> getValue();
 

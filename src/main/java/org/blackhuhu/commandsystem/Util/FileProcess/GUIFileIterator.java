@@ -1,12 +1,12 @@
 package org.blackhuhu.commandsystem.Util.FileProcess;
 
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
+import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 
-import java.nio.file.Path;
 import java.util.*;
 
-public class GUIFileIterator implements Iterator<JsonLoadUnit> {
+public class GUIFileIterator<T extends NodeFile & Node> implements Iterator<JsonLoadUnit> {
 
     public enum loadType{
         structure("structure"),
@@ -35,18 +35,16 @@ public class GUIFileIterator implements Iterator<JsonLoadUnit> {
     private loadType usingType = loadType.nullLoad;
     private JsonLoadUnit next;
 
-    private final FileNodeComponent componentStorer;
+    private final T componentStorer;
 
-    public GUIFileIterator(FileNodeComponent component){
-        componentStorer = component;
-        fileInformation = FileLoader.readList(component.getLoad_file_path());
-        fileIterator = fileInformation.iterator();
+    public GUIFileIterator(T fileNode) {
+        this.componentStorer = fileNode;
+        // Ö»ÒÀÀµ NodeFile ½Ó¿Ú
+        this.fileInformation = FileLoader.readList(fileNode.getFilePath());
+        this.fileIterator = fileInformation.iterator();
     }
 
-    public String getFileName(){
-        return componentStorer.getLoad_file_name();
-    }
-    public FileNodeComponent getStorer(){
+    public T getStorer() {
         return componentStorer;
     }
 

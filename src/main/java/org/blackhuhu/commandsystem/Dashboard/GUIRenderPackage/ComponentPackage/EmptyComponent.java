@@ -24,10 +24,7 @@ public class EmptyComponent extends BaseComponent {
         return false;
     }
 
-    @Override
-    public <T extends BaseComponent> T getParent() {
-        return null;
-    }
+
 
     @Override
     public Map<String, String> getValue() {

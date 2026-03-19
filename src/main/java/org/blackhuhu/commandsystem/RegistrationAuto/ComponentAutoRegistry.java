@@ -38,7 +38,7 @@ public class ComponentAutoRegistry {
          */
 
         // 获取带指定参数的构造方法
-        BaseComponent.ComponentBuilder<? extends BaseComponent> builder = createBuilder(componentClass);
+        BaseComponent.NodeFactory<? extends BaseComponent> builder = createBuilder(componentClass);
 
         if (builder == null) System.out.println("错误注册");
 
@@ -52,7 +52,7 @@ public class ComponentAutoRegistry {
 
     @SuppressWarnings("unchecked")
     private static <T extends BaseComponent>
-    BaseComponent.ComponentBuilder<T> createBuilder(Class<T> componentClass) throws Throwable {
+    BaseComponent.NodeFactory<T> createBuilder(Class<T> componentClass) throws Throwable {
 
         Constructor<T> constructor = componentClass.getDeclaredConstructor(
                 BaseComponent.class,
@@ -71,7 +71,7 @@ public class ComponentAutoRegistry {
 
                 "build",
 
-                MethodType.methodType(BaseComponent.ComponentBuilder.class),
+                MethodType.methodType(BaseComponent.NodeFactory.class),
 
                 MethodType.methodType(
                         BaseComponent.class,
@@ -87,7 +87,7 @@ public class ComponentAutoRegistry {
                         RenderInformation.LoadInformation.class
                 )
         );
-        return (BaseComponent.ComponentBuilder<T>) site.getTarget().invokeExact();
+        return (BaseComponent.NodeFactory<T>) site.getTarget().invokeExact();
     }
 
     /*

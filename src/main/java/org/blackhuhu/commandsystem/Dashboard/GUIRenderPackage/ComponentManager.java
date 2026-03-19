@@ -1,60 +1,71 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 import org.blackhuhu.commandsystem.API.GuiFunction.*;
 import org.blackhuhu.commandsystem.CommandSystem;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.Builder;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.FileVNode;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.VNode;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
 
 import java.nio.file.Path;
 import java.util.*;
-import java.util.function.BiConsumer;
 
 public class ComponentManager {
 
     //树节点装载函数，通过读取外部文件进行组件树的装载
-    public static BaseComponent CreateComponentTree( Path root, String fileName){
-        Map<String,JsonElement> props = new HashMap<>();
-        Deque<GUIFileIterator> stack = new ArrayDeque<>();
-        Deque<BaseComponent> componentStack = new ArrayDeque<>();
-        props.put("path",new JsonPrimitive(fileName));
-        BaseComponent component = componentRegistration.create("file_node",null,new RenderInformation.LoadInformation(root, props));
-        componentStack.push(component);
-        if (component instanceof FileNodeComponent fileNodeComponent){
-            GUIFileIterator iterator = new GUIFileIterator(fileNodeComponent);
-            stack.push(iterator);
-        }
-        while (!stack.isEmpty()){
-            GUIFileIterator top = stack.peek();
+    public static BaseComponent CreateComponentTree(Path root, String fileName) {
+        return createTree(root, fileName, new Builder.ComponentTree(), FileNodeComponent.class);
+    }
+
+    public static FileVNode CreateVNodeTree(Path root, String fileName) {
+        return createTree(root, fileName, new Builder.VNodeTree(),FileVNode.class);
+    }
+
+    public static <T extends NodeFile & Node> T createTree(
+            Path root,
+            String fileName,
+            TreeBuilder<T> builder,
+            Class<T> fileNodeClass
+    ) {
+        Deque<GUIFileIterator<T>> stack = new ArrayDeque<>();
+        Deque<Node> nodeStack = new ArrayDeque<>();
+        T rootNode = builder.createRoot(root, fileName);
+        nodeStack.push(rootNode);
+        stack.push(new GUIFileIterator<>(rootNode));
+        while (!stack.isEmpty()) {
+            GUIFileIterator<T> top = stack.peek();
             JsonLoadUnit unit = top.next();
             if (unit != null) {
-                // 父节点遍历结束，弹出组件栈
                 int popCount = top.parentFinishedCount();
-                for(int i = 0; i < popCount; i++){
-                    if(!componentStack.isEmpty()) componentStack.pop();
+                for (int i = 0; i < popCount; i++) {
+                    if (!nodeStack.isEmpty()) nodeStack.pop();
                 }
                 GUIFileIterator.loadType type = top.getUsingType();
-                if (type == GUIFileIterator.loadType.structure){
-                    BaseComponent create_component = componentRegistration.create(unit.type(),componentStack.peek(),new RenderInformation.LoadInformation(root,unit.props()));
-                    if (create_component == null) continue;
-                    if (haveChildren(unit)) componentStack.push(create_component);
-                    if (create_component instanceof FileNodeComponent fileNodeComponent) {
-                        GUIFileIterator iterator = new GUIFileIterator(fileNodeComponent);
-                        stack.push(iterator);
-                    }else create_component.setAssociationFile(top.getStorer());
-                }else if (type == GUIFileIterator.loadType.script){
-                    JSONScript.parse(unit.type(), unit.props(), top.getStorer());
-                }else if (type == GUIFileIterator.loadType.style){
-                    JSONStyle.parse(unit.type(), unit.props(), top.getStorer());
+                if (type == GUIFileIterator.loadType.structure) {
+                    Node node = builder.createNode(
+                            unit.type(),
+                            nodeStack.peek(),
+                            new RenderInformation.LoadInformation(root, unit.props())
+                    );
+                    if (node == null) continue;
+                    if (haveChildren(unit)) nodeStack.push(node);
+                    if (fileNodeClass.isInstance(node)) {
+                        stack.push(new GUIFileIterator<>(fileNodeClass.cast(node)));
+                    } else builder.onAssociation(node, top.getStorer());
+                } else if (type == GUIFileIterator.loadType.script) {
+                    builder.onScript(unit.type(), unit.props(), top.getStorer());
+                } else if (type == GUIFileIterator.loadType.style) {
+                    builder.onStyle(unit.type(), unit.props(), top.getStorer());
                 }
+            } else {
+                stack.pop();
             }
-            else stack.pop();
         }
-        return component;
+        return rootNode;
     }
 
     private static boolean haveChildren(JsonLoadUnit unit){
@@ -75,9 +86,10 @@ public class ComponentManager {
             LOADERS.put(type, loader);
         }
 
-        public static void parse(String type, Map<String, ?> props, FileNodeComponent component) {
+        public static void parse(String type, Map<String, JsonElement> props, NodeFile component) {
             JsonFieldLoader loader = LOADERS.get(type);
-            if (loader != null) loader.load(type, props, component);
+            if (loader != null) loader.load(type, props, component.getScript());
+            else ScriptLoader.common(type,props,component.getScript());
         }
 
         public static <T extends EventData> void registerFunction(
@@ -142,11 +154,10 @@ public class ComponentManager {
             LOADERS.put(type, loader);
         }
 
-        public static void parse(String type, Map<String, ?> props, FileNodeComponent component) {
+        public static void parse(String type, Map<String, JsonElement> props, NodeFile component) {
             JsonFieldLoader loader = LOADERS.get(type);
-            if (loader != null) {
-                loader.load(type, props, component);
-            }
+            if (loader != null) loader.load(type, props, component.getStyle());
+            else StyleLoader.common(type,props,component.getStyle());
         }
 
 
@@ -190,7 +201,7 @@ public class ComponentManager {
 
     public static class componentRegistration {
 
-        private static final Map<String, BaseComponent.ComponentBuilder<?>> REGISTRY = new HashMap<>();
+        private static final Map<String, BaseComponent.NodeFactory<?>> REGISTRY = new HashMap<>();
 
         private static final Map<String, StackTraceElement> REGISTER_SOURCE = new HashMap<>();
 
@@ -198,7 +209,7 @@ public class ComponentManager {
         public static <T extends BaseComponent> void register(
                 String modName,
                 String componentName,
-                BaseComponent.ComponentBuilder<T> builder
+                BaseComponent.NodeFactory<T> builder
         ) {
 
             String key = modName + ":" + componentName;
@@ -229,10 +240,10 @@ public class ComponentManager {
             return REGISTRY.containsKey(key);
         }
 
-        public static BaseComponent.ComponentBuilder<?> getComponent(String key) {
+        public static BaseComponent.NodeFactory<?> getComponent(String key) {
             if (key == null || key.isEmpty())
                 throw new IllegalArgumentException("组件key不能为空");
-            BaseComponent.ComponentBuilder<?> builder = REGISTRY.get(key);
+            BaseComponent.NodeFactory<?> builder = REGISTRY.get(key);
             if (builder == null && !key.contains(":")) {
                 String fullKey = CommandSystem.MODID + ":" + key;
                 builder = REGISTRY.get(fullKey);
@@ -240,6 +251,13 @@ public class ComponentManager {
             return builder;
         }
 
+        public static VNode create(
+                String key,
+                VNode parent,
+                RenderInformation.LoadInformation jsonType
+        ){
+            return new VNode(key,parent,jsonType);
+        }
 
         public static BaseComponent create(
                 String key,
