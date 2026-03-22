@@ -5,6 +5,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import org.blackhuhu.commandsystem.API.GuiFunction.ComponentBridge;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
+import org.blackhuhu.commandsystem.Util.CheckUtil.NodeTreeChecker;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -12,12 +14,12 @@ import java.nio.file.Path;
 //桥接器，该类的作用是注册进GUI系统中，并连接baseComponent组件系统，作为其引擎调用各个方法
 public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
     private final Path loadGUIPath;
-    private final BaseComponent usingComponent;
+    private final FileNodeComponent usingComponent;
 
     public GUIBridgeDevice(Path root,String fileName) {
         super(0, 0, 1, 1, Component.nullToEmpty(""));
         this.loadGUIPath = root.resolve(fileName);
-        this.usingComponent = ComponentManager.CreateComponentTree(root,fileName);
+        this.usingComponent = ComponentManager.CreateComponentTree(null, root,fileName);
     }
 
     @Override

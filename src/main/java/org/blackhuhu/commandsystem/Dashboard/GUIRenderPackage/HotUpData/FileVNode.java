@@ -3,43 +3,25 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
+import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 //文件虚拟节点，用于进行文件节点的装载。其内部主要多了script以及style的装载
-public class FileVNode implements NodeFile, Node {
+public class FileVNode extends VNode implements NodeFile {
 
-    private String type;
-    private final Map<String, JsonElement> props = new HashMap<>();
-    private final List<VNode> children = new ArrayList<>();
+    private final Path Load_file_path;
     private final Map<String, Map<String, JsonElement>> script = new HashMap<>();
     private final Map<String, Map<String, JsonElement>> style = new HashMap<>();
+    private boolean Available = true;
 
-    @Override
-    public String getType() {
-        return type;
+    public FileVNode(String key, Node parent, RenderInformation.LoadInformation jsonType) {
+        super(key, parent, jsonType);
+        String load_file_name = getProps().get("path").getAsString();
+        this.Load_file_path = jsonType.root().resolve(load_file_name);
     }
-
-    @Override
-    public Map<String, JsonElement> getProps() {
-        return props;
-    }
-
-
-    @Override
-    public List<VNode> getChildren() {
-        return children;
-    }
-
-    @Override
-    public Node getParent() {
-        return null;
-    }
-
     @Override
     public Map<String, Map<String, JsonElement>> getScript() {
         return script;
@@ -52,7 +34,17 @@ public class FileVNode implements NodeFile, Node {
 
     @Override
     public Path getFilePath() {
-        return null;
+        return this.Load_file_path;
+    }
+
+    @Override
+    public boolean isAvailable() {
+        return this.Available;
+    }
+
+    @Override
+    public void setAvailable(boolean available) {
+        this.Available = available;
     }
 
 

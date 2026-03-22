@@ -13,66 +13,87 @@ import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
 
 import java.nio.file.Path;
 import java.util.*;
-
+//组件树核心逻辑，用于根据文件内容生成对应的节点树
 public class ComponentManager {
+    private record VNodeCache(Long time,boolean useAble,FileVNode root){}
 
-    //树节点装载函数，通过读取外部文件进行组件树的装载
-    public static BaseComponent CreateComponentTree(Path root, String fileName) {
-        return createTree(root, fileName, new Builder.ComponentTree(), FileNodeComponent.class);
+    //组件树装载
+    public static FileNodeComponent CreateComponentTree(Node parent, Path root, String fileName) {
+        return createTree(parent, root, fileName, new Builder.ComponentTree(), FileNodeComponent.class);
     }
 
-    public static FileVNode CreateVNodeTree(Path root, String fileName) {
-        return createTree(root, fileName, new Builder.VNodeTree(),FileVNode.class);
+    //虚拟树加载
+    private static VNodeCache cache = null;
+    public static FileVNode CreateVNodeTree(Node parent, Path root, String fileName, Long time) {
+        // 命中缓存直接返回
+        if (cache != null && Objects.equals(cache.time(), time) && cache.useAble()) return cache.root();
+        // 构建新树
+        FileVNode rootNode = createTree(parent, root, fileName, new Builder.VNodeTree(), FileVNode.class);
+        // 不可用直接返回
+        if (!canUse(rootNode)) rootNode.setAvailable(false);
+        // 更新缓存并返回
+        cache = new VNodeCache(time, true, rootNode);
+        return rootNode;
     }
-
+    private static boolean canUse(VNode root){
+        boolean childBool = true;
+        boolean thisBool;
+        if (!root.getChildren().isEmpty()){
+            for (VNode node : root.getChildren()){
+                childBool = canUse(node);
+                if (!childBool) break;
+            }
+        }
+        thisBool = componentRegistration.containsKey(root.getType());
+        return childBool && thisBool;
+    }
+    //通用树装载逻辑
     public static <T extends NodeFile & Node> T createTree(
+            Node parent,
             Path root,
             String fileName,
             TreeBuilder<T> builder,
             Class<T> fileNodeClass
     ) {
-        Deque<GUIFileIterator<T>> stack = new ArrayDeque<>();
-        Deque<Node> nodeStack = new ArrayDeque<>();
-        T rootNode = builder.createRoot(root, fileName);
-        nodeStack.push(rootNode);
-        stack.push(new GUIFileIterator<>(rootNode));
-        while (!stack.isEmpty()) {
-            GUIFileIterator<T> top = stack.peek();
+        Deque<GUIFileIterator<T>> iterator_stack = new ArrayDeque<>();
+        Deque<Node> node_stack = new ArrayDeque<>();
+        T rootNode = builder.createRoot(parent, root, fileName);
+        node_stack.push(rootNode);
+        iterator_stack.push(new GUIFileIterator<>(rootNode));
+        while (!iterator_stack.isEmpty()) {
+            GUIFileIterator<T> top = iterator_stack.peek();
             JsonLoadUnit unit = top.next();
+            GUIFileIterator.loadType type = top.getUsingType();
             if (unit != null) {
-                int popCount = top.parentFinishedCount();
-                for (int i = 0; i < popCount; i++) {
-                    if (!nodeStack.isEmpty()) nodeStack.pop();
-                }
-                GUIFileIterator.loadType type = top.getUsingType();
                 if (type == GUIFileIterator.loadType.structure) {
                     Node node = builder.createNode(
                             unit.type(),
-                            nodeStack.peek(),
+                            node_stack.peek(),
                             new RenderInformation.LoadInformation(root, unit.props())
                     );
                     if (node == null) continue;
-                    if (haveChildren(unit)) nodeStack.push(node);
-                    if (fileNodeClass.isInstance(node)) {
-                        stack.push(new GUIFileIterator<>(fileNodeClass.cast(node)));
-                    } else builder.onAssociation(node, top.getStorer());
+                    node_stack.push(node);
+                    top.pushToNextLevel();
+                    if (fileNodeClass.isInstance(node)) iterator_stack.push(new GUIFileIterator<>(fileNodeClass.cast(node)));
+                    else builder.onAssociation(node, top.getStorer());
                 } else if (type == GUIFileIterator.loadType.script) {
                     builder.onScript(unit.type(), unit.props(), top.getStorer());
                 } else if (type == GUIFileIterator.loadType.style) {
                     builder.onStyle(unit.type(), unit.props(), top.getStorer());
                 }
+            } else if (top.justFinishedLevel()){
+                if (type == GUIFileIterator.loadType.structure && !node_stack.isEmpty()) {
+                    node_stack.pop();
+                }
+                top.popToPreLevel();
             } else {
-                stack.pop();
+                iterator_stack.pop();
             }
         }
         return rootNode;
     }
 
-    private static boolean haveChildren(JsonLoadUnit unit){
-        return unit.children() != null && !unit.children().isEmpty();
-    }
-
-
+    //文件节点的script的处理方法
     public static class JSONScript {
 
         private static final Map<String, JsonFieldLoader> LOADERS = new HashMap<>();
@@ -88,7 +109,7 @@ public class ComponentManager {
 
         public static void parse(String type, Map<String, JsonElement> props, NodeFile component) {
             JsonFieldLoader loader = LOADERS.get(type);
-            if (loader != null) loader.load(type, props, component.getScript());
+            if (loader != null && component instanceof FileNodeComponent) loader.load(type, props,new RunnableKey(component.getScript()) );
             else ScriptLoader.common(type,props,component.getScript());
         }
 
@@ -156,7 +177,7 @@ public class ComponentManager {
 
         public static void parse(String type, Map<String, JsonElement> props, NodeFile component) {
             JsonFieldLoader loader = LOADERS.get(type);
-            if (loader != null) loader.load(type, props, component.getStyle());
+            if (loader != null && component instanceof FileNodeComponent) loader.load(type, props, new RunnableKey(component.getStyle()));
             else StyleLoader.common(type,props,component.getStyle());
         }
 
@@ -237,7 +258,11 @@ public class ComponentManager {
         }
 
         public static boolean containsKey(String key){
-            return REGISTRY.containsKey(key);
+            if (!key.contains(":")){
+                String fullKey = CommandSystem.MODID + ":" + key;
+                return REGISTRY.containsKey(fullKey);
+            }
+            else return REGISTRY.containsKey(key);
         }
 
         public static BaseComponent.NodeFactory<?> getComponent(String key) {

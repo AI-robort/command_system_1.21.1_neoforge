@@ -9,7 +9,7 @@ import java.util.Map;
 public interface TreeBuilder<T extends NodeFile & Node> {
 
     //´´½¨
-    T createRoot(Path root, String fileName);
+    T createRoot(Node parent, Path root, String fileName);
 
     Node createNode(String type, Node parent, RenderInformation.LoadInformation info);
 

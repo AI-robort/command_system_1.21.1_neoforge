@@ -21,11 +21,11 @@ import java.util.Map;
 public class Builder {
     public static class ComponentTree implements TreeBuilder<FileNodeComponent> {
         @Override
-        public FileNodeComponent createRoot(Path root, String fileName) {
+        public FileNodeComponent createRoot(Node parent, Path root, String fileName) {
             Map<String,JsonElement> props = new HashMap<>();
             props.put("path",new JsonPrimitive(fileName));
             BaseComponent component = ComponentManager.componentRegistration.create("file_node",
-                    (BaseComponent) null,
+                    (BaseComponent) parent,
                     new RenderInformation.LoadInformation(root, props));
             return (FileNodeComponent) component;
         }
@@ -56,23 +56,25 @@ public class Builder {
     public static class VNodeTree implements TreeBuilder<FileVNode> {
 
         @Override
-        public FileVNode createRoot(Path root, String fileName) {
-            return null;
+        public FileVNode createRoot(Node parent,Path root, String fileName) {
+            Map<String,JsonElement> props = new HashMap<>();
+            props.put("path",new JsonPrimitive(fileName));
+            return new FileVNode("file_node", parent,new RenderInformation.LoadInformation(root,props));
         }
 
         @Override
         public Node createNode(String type, Node parent, RenderInformation.LoadInformation info) {
-            return null;
+            return new VNode(type, parent,info);
         }
 
         @Override
         public void onScript(String type, Map<String, JsonElement> props, FileVNode node) {
-
+            ComponentManager.JSONScript.parse(type, props, node);
         }
 
         @Override
         public void onStyle(String type, Map<String, JsonElement> props, FileVNode node) {
-
+            ComponentManager.JSONStyle.parse(type, props, node);
         }
 
         @Override

@@ -13,4 +13,8 @@ public interface NodeFile {
 
     Path getFilePath();
 
+    boolean isAvailable();
+
+    void setAvailable(boolean available);
+
 }
