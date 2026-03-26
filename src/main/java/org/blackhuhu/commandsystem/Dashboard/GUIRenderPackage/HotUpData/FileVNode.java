@@ -8,6 +8,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 //文件虚拟节点，用于进行文件节点的装载。其内部主要多了script以及style的装载
 public class FileVNode extends VNode implements NodeFile {
@@ -19,8 +20,10 @@ public class FileVNode extends VNode implements NodeFile {
 
     public FileVNode(String key, Node parent, RenderInformation.LoadInformation jsonType) {
         super(key, parent, jsonType);
-        String load_file_name = getProps().get("path").getAsString();
-        this.Load_file_path = jsonType.root().resolve(load_file_name);
+        this.Load_file_path = Optional.ofNullable(getProps().get("path"))
+                .map(JsonElement::getAsString)
+                .map(jsonType.root()::resolve)
+                .orElse(null);
     }
     @Override
     public Map<String, Map<String, JsonElement>> getScript() {

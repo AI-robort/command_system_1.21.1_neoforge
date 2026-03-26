@@ -8,6 +8,7 @@ import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
+import java.nio.file.Path;
 import java.util.*;
 
 /*
@@ -28,6 +29,7 @@ public abstract class BaseComponent implements Component, Node {
     private final List<BaseComponent> structure = new ArrayList<>();
     private final Map<String, JsonElement> props;
     private final String type;
+    protected final Path root;
 
     @Override
     public String getType(){return type;}
@@ -59,11 +61,16 @@ public abstract class BaseComponent implements Component, Node {
         RegisterComponent annotation = getClass().getAnnotation(RegisterComponent.class);
         this.type = annotation != null ? annotation.name() : "unknown";
         this.props = new HashMap<>(build_informations.props());
+        this.root = build_informations.root();
+        componentMethodInit(this.getProps());
     }
     @Override
     public BaseComponent getParent(){
         return this.parent_component;
     }
+
+    @Override
+    public abstract void componentMethodInit(Map<String, JsonElement> props);
 
 
     public void setAssociationFile(FileNodeComponent file){

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -116,14 +117,36 @@ public class FileLoader {
 
     }
 
+    private record CacheEntry(Object data, long lastModified) {}
+    private static final Map<Path, CacheEntry> CACHE = new ConcurrentHashMap<>();
+
+    @SuppressWarnings("unchecked")
     public static <T> T read(Path path, Type type) {
         if (path == null) return null;
-        try (Reader reader = Files.newBufferedReader(path)){
-            return GSON.fromJson(reader, type);
+        try {
+            Path key = path.toAbsolutePath().normalize();
+            long fileLastModified = Files.getLastModifiedTime(key).toMillis();
+            // 1. 查缓存
+            CacheEntry entry = CACHE.get(key);
+            if (entry != null && fileLastModified <= entry.lastModified) return (T) entry.data;
+            // 2. 重新读取
+            try (Reader reader = Files.newBufferedReader(key)) {
+                T data = GSON.fromJson(reader, type);
+                // 3. 写入缓存
+                CACHE.put(key, new CacheEntry(data, fileLastModified));
+                return data;
+            }
         } catch (Exception e) {
+            // 出错时清掉缓存（防止脏数据）
+            CACHE.remove(path.toAbsolutePath().normalize());
             return null;
         }
     }
+
+    public static void invalidate(Path path) {
+        CACHE.remove(path.toAbsolutePath().normalize());
+    }
+
     public static boolean copyResourceToPath(Path path,
                                              ResourceManager manager,
                                              ResourceLocation loc,
