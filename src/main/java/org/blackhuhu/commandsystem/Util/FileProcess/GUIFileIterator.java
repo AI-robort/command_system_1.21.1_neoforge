@@ -1,9 +1,11 @@
 package org.blackhuhu.commandsystem.Util.FileProcess;
 
+import com.mojang.datafixers.util.Pair;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 
+import java.nio.file.Path;
 import java.util.*;
 
 public class GUIFileIterator<T extends NodeFile & Node> implements Iterator<JsonLoadUnit> {
@@ -40,8 +42,9 @@ public class GUIFileIterator<T extends NodeFile & Node> implements Iterator<Json
 
     public GUIFileIterator(T fileNode) {
         this.componentStorer = fileNode;
+        Path loadPath = fileNode.getFilePath();
         // Ö»ÒÀÀµ NodeFile ½Ó¿Ú
-        this.fileInformation = FileLoader.readList(fileNode.getFilePath());
+        this.fileInformation = FileLoader.readList(loadPath);
         if (this.fileInformation == null)  {
             this.fileIterator = Collections.emptyIterator();
             fileNode.setAvailable(false);

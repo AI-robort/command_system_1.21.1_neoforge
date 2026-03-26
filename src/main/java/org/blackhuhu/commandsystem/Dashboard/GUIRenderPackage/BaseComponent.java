@@ -59,11 +59,15 @@ public abstract class BaseComponent implements Component, Node {
         RegisterComponent annotation = getClass().getAnnotation(RegisterComponent.class);
         this.type = annotation != null ? annotation.name() : "unknown";
         this.props = new HashMap<>(build_informations.props());
+        componentMethodInit(this.props);
     }
     @Override
     public BaseComponent getParent(){
         return this.parent_component;
     }
+
+    @Override
+    public abstract void componentMethodInit(Map<String, JsonElement> props);
 
 
     public void setAssociationFile(FileNodeComponent file){
