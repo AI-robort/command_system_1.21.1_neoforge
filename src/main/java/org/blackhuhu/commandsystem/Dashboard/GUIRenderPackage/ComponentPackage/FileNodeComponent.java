@@ -54,7 +54,7 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
 
     @Override
     public List<Node> getTreeNodes() {
-        return Set.of();
+        return List.of();
     }
 
     public FileNodeComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations) {
@@ -84,9 +84,14 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
 
         // 统一的初始化逻辑
         this.fileName = load_file_name;
-        ComponentManager.fileNodeInit(this, this.root, new Builder.ComponentTree());
+        if (parentNodeIsNotRepeated())ComponentManager.fileNodeInit(this, this.root, new Builder.ComponentTree());
         LoadDataStorer.Client.addWatcher(getFilePath(), this::run);
     }
+
+    private boolean parentNodeIsNotRepeated(){
+        return true;
+    }
+
 
     //重载函数，在文件更新位置之后
     private void run(Long modification_time){

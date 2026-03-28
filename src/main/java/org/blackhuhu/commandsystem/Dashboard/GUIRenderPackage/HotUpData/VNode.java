@@ -5,6 +5,7 @@ import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
+import java.nio.file.Path;
 import java.util.*;
 
 /*
@@ -13,6 +14,7 @@ import java.util.*;
  */
 public class VNode implements Node {
 
+    protected final Path root;
     private final String type;
 
     private final Map<String, JsonElement> props = new HashMap<>();
@@ -29,6 +31,7 @@ public class VNode implements Node {
         this.parent = parent;
         if (parent instanceof VNode VParent) VParent.getChildren().add(this);
         this.props.putAll(jsonType.props() != null ? jsonType.props() : Collections.emptyMap());
+        this.root = jsonType.root();
     }
 
     @Override

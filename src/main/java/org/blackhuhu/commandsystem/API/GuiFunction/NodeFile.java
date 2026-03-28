@@ -24,6 +24,6 @@ public interface NodeFile {
 
     void setAvailable(boolean available);
 
-    List<Node> getTreeNodes();
+    List<? extends Node> getTreeNodes();
 
 }
