@@ -62,7 +62,6 @@ public abstract class BaseComponent implements Component, Node {
         this.type = annotation != null ? annotation.name() : "unknown";
         this.props = new HashMap<>(build_informations.props());
         this.root = build_informations.root();
-        componentMethodInit(this.getProps());
     }
     @Override
     public BaseComponent getParent(){

@@ -2,13 +2,13 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
+import org.blackhuhu.commandsystem.API.GuiFunction.FileNodeCreator;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
-import org.blackhuhu.commandsystem.API.GuiFunction.TreeBuilder;
+import org.blackhuhu.commandsystem.API.GuiFunction.FileNodeInit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentManager;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
-import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -19,7 +19,8 @@ import java.util.Map;
 比对文件树之间的不同以及更新的控制
  */
 public class Builder {
-    public static class ComponentTree implements TreeBuilder<FileNodeComponent> {
+
+    public static class ComponentCreate implements FileNodeCreator<FileNodeComponent>{
         @Override
         public FileNodeComponent createRoot(Node parent, Path root, String fileName) {
             Map<String,JsonElement> props = new HashMap<>();
@@ -29,7 +30,9 @@ public class Builder {
                     new RenderInformation.LoadInformation(root, props));
             return (FileNodeComponent) component;
         }
+    }
 
+    public static class ComponentTree implements FileNodeInit<FileNodeComponent> {
         @Override
         public Node createNode(String type, Node parent, RenderInformation.LoadInformation info) {
             return  ComponentManager.componentRegistration.create(type,
@@ -49,18 +52,20 @@ public class Builder {
 
         @Override
         public void onAssociation(Node node, FileNodeComponent fileNode) {
-            if (node instanceof BaseComponent componentNode) componentNode.setAssociationFile(fileNode);
+            //if (node instanceof BaseComponent componentNode) componentNode.setAssociationFile(fileNode);
         }
     }
 
-    public static class VNodeTree implements TreeBuilder<FileVNode> {
-
+    public static class VNodeCreate implements FileNodeCreator<FileVNode>{
         @Override
         public FileVNode createRoot(Node parent,Path root, String fileName) {
             Map<String,JsonElement> props = new HashMap<>();
             props.put("path",new JsonPrimitive(fileName));
             return new FileVNode("file_node", parent,new RenderInformation.LoadInformation(root,props));
         }
+    }
+
+    public static class VNodeTree implements FileNodeInit<FileVNode> {
 
         @Override
         public Node createNode(String type, Node parent, RenderInformation.LoadInformation info) {

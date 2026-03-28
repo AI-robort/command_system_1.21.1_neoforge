@@ -6,11 +6,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 import java.nio.file.Path;
 import java.util.Map;
 
-public interface TreeBuilder<T extends NodeFile & Node> {
-
-    //´´½¨
-    T createRoot(Node parent, Path root, String fileName);
-
+public interface FileNodeInit<T extends NodeFile & Node> {
     Node createNode(String type, Node parent, RenderInformation.LoadInformation info);
 
     void onScript(String type, Map<String, JsonElement> props, T node);

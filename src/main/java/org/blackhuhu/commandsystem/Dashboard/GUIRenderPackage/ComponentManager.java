@@ -10,6 +10,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.VNode;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.JsonLoadUnit;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 import org.blackhuhu.commandsystem.Util.FileProcess.GUIFileIterator;
+import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -18,17 +19,17 @@ public class ComponentManager {
     private record VNodeCache(Long time,boolean useAble,FileVNode root){}
 
     //组件树装载
-    public static FileNodeComponent CreateComponentTree(Node parent, Path root, String fileName) {
-        return createTree(parent, root, fileName, new Builder.ComponentTree(), FileNodeComponent.class);
+    public static FileNodeComponent CreateComponentTree(Node parent, @NotNull Path root, String fileName) {
+        return (new Builder.ComponentCreate()).createRoot(parent,root,fileName);
     }
 
     //虚拟树加载
     private static VNodeCache cache = null;
-    public static FileVNode CreateVNodeTree(Node parent, Path root, String fileName, Long time) {
+    public static FileVNode CreateVNodeTree(Node parent, @NotNull Path root, String fileName, Long time) {
         // 命中缓存直接返回
         if (cache != null && Objects.equals(cache.time(), time) && cache.useAble()) return cache.root();
         // 构建新树
-        FileVNode rootNode = createTree(parent, root, fileName, new Builder.VNodeTree(), FileVNode.class);
+        FileVNode rootNode = (new Builder.VNodeCreate()).createRoot(parent,root,fileName);
         // 不可用直接返回
         if (!canUse(rootNode)) rootNode.setAvailable(false);
         // 更新缓存并返回
@@ -47,21 +48,17 @@ public class ComponentManager {
         thisBool = componentRegistration.containsKey(root.getType());
         return childBool && thisBool;
     }
-    //通用树装载逻辑
-    public static <T extends NodeFile & Node> T createTree(
-            Node parent,
-            Path root,
-            String fileName,
-            TreeBuilder<T> builder,
-            Class<T> fileNodeClass
+
+
+    public static <T extends NodeFile & Node> void fileNodeInit(
+            T rootNode,
+            @NotNull Path root,
+            FileNodeInit<T> builder
     ) {
-        Deque<GUIFileIterator<T>> iterator_stack = new ArrayDeque<>();
         Deque<Node> node_stack = new ArrayDeque<>();
-        T rootNode = builder.createRoot(parent, root, fileName);
         node_stack.push(rootNode);
-        iterator_stack.push(new GUIFileIterator<>(rootNode));
-        while (!iterator_stack.isEmpty()) {
-            GUIFileIterator<T> top = iterator_stack.peek();
+        GUIFileIterator<T> top = new GUIFileIterator<>(rootNode);
+        while (true) {
             JsonLoadUnit unit = top.next();
             GUIFileIterator.loadType type = top.getUsingType();
             if (unit != null) {
@@ -74,8 +71,7 @@ public class ComponentManager {
                     if (node == null) continue;
                     node_stack.push(node);
                     top.pushToNextLevel();
-                    if (fileNodeClass.isInstance(node)) iterator_stack.push(new GUIFileIterator<>(fileNodeClass.cast(node)));
-                    else builder.onAssociation(node, top.getStorer());
+                    builder.onAssociation(node, top.getStorer());
                 } else if (type == GUIFileIterator.loadType.script) {
                     builder.onScript(unit.type(), unit.props(), top.getStorer());
                 } else if (type == GUIFileIterator.loadType.style) {
@@ -86,12 +82,56 @@ public class ComponentManager {
                     node_stack.pop();
                 }
                 top.popToPreLevel();
-            } else {
-                iterator_stack.pop();
-            }
+            } else break;
         }
-        return rootNode;
+//        return rootNode;
     }
+
+//    //通用树装载逻辑
+//    public static <T extends NodeFile & Node> T createTree(
+//            Node parent,
+//            Path root,
+//            String fileName,
+//            TreeBuilder<T> builder,
+//            Class<T> fileNodeClass
+//    ) {
+//        Deque<GUIFileIterator<T>> iterator_stack = new ArrayDeque<>();
+//        Deque<Node> node_stack = new ArrayDeque<>();
+//        T rootNode = builder.createRoot(parent, root, fileName);
+//        node_stack.push(rootNode);
+//        iterator_stack.push(new GUIFileIterator<>(rootNode));
+//        while (!iterator_stack.isEmpty()) {
+//            GUIFileIterator<T> top = iterator_stack.peek();
+//            JsonLoadUnit unit = top.next();
+//            GUIFileIterator.loadType type = top.getUsingType();
+//            if (unit != null) {
+//                if (type == GUIFileIterator.loadType.structure) {
+//                    Node node = builder.createNode(
+//                            unit.type(),
+//                            node_stack.peek(),
+//                            new RenderInformation.LoadInformation(root, unit.props())
+//                    );
+//                    if (node == null) continue;
+//                    node_stack.push(node);
+//                    top.pushToNextLevel();
+//                    if (fileNodeClass.isInstance(node)) iterator_stack.push(new GUIFileIterator<>(fileNodeClass.cast(node)));
+//                    else builder.onAssociation(node, top.getStorer());
+//                } else if (type == GUIFileIterator.loadType.script) {
+//                    builder.onScript(unit.type(), unit.props(), top.getStorer());
+//                } else if (type == GUIFileIterator.loadType.style) {
+//                    builder.onStyle(unit.type(), unit.props(), top.getStorer());
+//                }
+//            } else if (top.justFinishedLevel()){
+//                if (type == GUIFileIterator.loadType.structure && !node_stack.isEmpty()) {
+//                    node_stack.pop();
+//                }
+//                top.popToPreLevel();
+//            } else {
+//                iterator_stack.pop();
+//            }
+//        }
+//        return rootNode;
+//    }
 
     //文件节点的script的处理方法
     public static class JSONScript {

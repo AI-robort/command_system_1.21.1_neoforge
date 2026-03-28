@@ -6,9 +6,7 @@ import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 //文件虚拟节点，用于进行文件节点的装载。其内部主要多了script以及style的装载
 public class FileVNode extends VNode implements NodeFile {
@@ -48,6 +46,11 @@ public class FileVNode extends VNode implements NodeFile {
     @Override
     public void setAvailable(boolean available) {
         this.Available = available;
+    }
+
+    @Override
+    public List<Node> getTreeNodes() {
+        return Set.of();
     }
 
 
