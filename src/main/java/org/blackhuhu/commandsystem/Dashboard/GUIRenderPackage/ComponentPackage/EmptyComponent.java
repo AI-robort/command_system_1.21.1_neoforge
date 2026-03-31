@@ -15,7 +15,7 @@ public class EmptyComponent extends BaseComponent {
     }
 
     @Override
-    public void componentMethodInit(Map<String, JsonElement> props) {
+    public void propsInit() {
 
     }
 

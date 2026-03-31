@@ -1,8 +1,5 @@
 package org.blackhuhu.commandsystem.API.GuiFunction;
 
-import com.google.gson.JsonElement;
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
-
 import java.util.Map;
 
 public interface Component {
@@ -15,7 +12,7 @@ public interface Component {
     //核心函数，负责获得组件值，该值层层递进，负责用于进行组件数值收集
     Map<String,String> getValue();
 
-    void componentMethodInit(Map<String, JsonElement> props);
+    void propsInit();
 
     void close();
 

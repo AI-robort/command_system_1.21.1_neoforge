@@ -2,7 +2,7 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 
 import com.google.gson.JsonElement;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.BaseComponent;
+import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.nio.file.Path;
@@ -19,8 +19,10 @@ public class VNode implements Node {
 
     private final Map<String, JsonElement> props = new HashMap<>();
 
-    private final Node parent;
+    private Node parent;
     private final List<VNode> children = new ArrayList<>();
+
+    private NodeFile associationFile = null;
 
     public VNode(
             String key,
@@ -45,8 +47,33 @@ public class VNode implements Node {
     }
 
     @Override
+    public NodeFile getAssociationFile() {
+        return associationFile;
+    }
+
+    @Override
+    public void setAssociationFile(NodeFile associationFile) {
+        this.associationFile = associationFile;
+    }
+
+    @Override
+    public void release() {
+        this.parent = null;
+        this.children.clear();
+    }
+
+    @Override
+    public boolean isReleasedNode() {
+        return this.parent == null && this.children.isEmpty();
+    }
+
+    @Override
     public List<VNode> getChildren() {
         return children;
+    }
+    @Override
+    public void addChildren(Node node) {
+
     }
 
     @Override

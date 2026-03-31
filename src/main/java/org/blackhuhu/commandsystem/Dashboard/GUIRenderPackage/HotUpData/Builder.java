@@ -12,6 +12,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 
 /*
@@ -52,7 +53,8 @@ public class Builder {
 
         @Override
         public void onAssociation(Node node, FileNodeComponent fileNode) {
-            //if (node instanceof BaseComponent componentNode) componentNode.setAssociationFile(fileNode);
+            node.setAssociationFile(fileNode);
+            fileNode.getTreeNodeList().computeIfAbsent(node.getType(), k -> new LinkedHashSet<>()).add(node);
         }
     }
 
@@ -84,7 +86,8 @@ public class Builder {
 
         @Override
         public void onAssociation(Node node, FileVNode fileNode) {
-
+            node.setAssociationFile(fileNode);
+            fileNode.getTreeNodeList().computeIfAbsent(node.getType(), k -> new LinkedHashSet<>()).add(node);
         }
     }
 }

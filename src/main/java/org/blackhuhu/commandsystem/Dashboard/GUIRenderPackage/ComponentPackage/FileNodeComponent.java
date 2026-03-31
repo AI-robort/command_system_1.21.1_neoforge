@@ -23,6 +23,8 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
     private final Map<String,Map<String,JsonElement>> script = new HashMap<>();
     private final Map<String,Map<String,JsonElement>> style = new HashMap<>();
 
+    private final Map<String,Set<Node>> nodesCache = new TreeMap<>();
+
     private boolean Available = true;
 
     @Override
@@ -53,17 +55,18 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
     }
 
     @Override
-    public List<Node> getTreeNodes() {
-        return List.of();
+    public Map<String, Set< Node>> getTreeNodeList() {
+        return this.nodesCache;
     }
+
 
     public FileNodeComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations) {
         super(parent_component, build_informations);
-        componentMethodInit(this.getProps());
+        this.propsInit();
     }
 
     @Override
-    public void componentMethodInit(Map<String, JsonElement> props) {
+    public void propsInit() {
         String load_file_name = Optional.ofNullable(getProps().get("path"))
                 .map(JsonElement::getAsString)
                 .orElse(null);
@@ -103,6 +106,7 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
     public void close() {
         super.close();
         LoadDataStorer.Client.unregister(getFilePath(),this::run);
+        this.nodesCache.clear();
     }
 
     @Override
@@ -120,4 +124,6 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
     public Map<String, String> getValue() {
         return Map.of();
     }
+
+
 }

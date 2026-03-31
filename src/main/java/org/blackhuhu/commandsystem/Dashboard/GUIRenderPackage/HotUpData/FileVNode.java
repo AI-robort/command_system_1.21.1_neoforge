@@ -13,9 +13,10 @@ import java.util.*;
 public class FileVNode extends VNode implements NodeFile {
 
 
-    private String fileName;
+    private final String fileName;
     private final Map<String, Map<String, JsonElement>> script = new HashMap<>();
     private final Map<String, Map<String, JsonElement>> style = new HashMap<>();
+    private final Map<String,Set<Node>> nodesCache = new TreeMap<>();
     private boolean Available = true;
 
     public FileVNode(String key, Node parent, RenderInformation.LoadInformation jsonType) {
@@ -51,8 +52,8 @@ public class FileVNode extends VNode implements NodeFile {
     }
 
     @Override
-    public List<Node> getTreeNodes() {
-        return List.of();
+    public Map<String, Set<Node>> getTreeNodeList() {
+        return this.nodesCache;
     }
 
 

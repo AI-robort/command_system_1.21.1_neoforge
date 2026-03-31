@@ -6,6 +6,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 import java.nio.file.Path;
 import java.util.Map;
 
+//建造类接口，实现该接口的方法可以调用树初始化
 public interface FileNodeInit<T extends NodeFile & Node> {
     Node createNode(String type, Node parent, RenderInformation.LoadInformation info);
 

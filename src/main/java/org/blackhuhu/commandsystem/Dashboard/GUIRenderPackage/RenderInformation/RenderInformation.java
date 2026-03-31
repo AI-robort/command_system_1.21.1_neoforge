@@ -44,7 +44,6 @@ public class RenderInformation {
         private final CompletableFuture<ImageResource> resource;
         private final int zLayer;
 
-
         public ComputedLocation locationCache = new ComputedLocation();
 
         public Decoration(JsonObject readInformation){
@@ -76,6 +75,7 @@ public class RenderInformation {
         public int h = 0;
     }
 
+    //构建节点的信息，root代表读取的数据根路径，props是节点的细节
     public record LoadInformation(
             Path root,
             Map<String, JsonElement> props

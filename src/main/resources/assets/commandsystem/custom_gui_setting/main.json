@@ -1,5 +1,5 @@
 [
-  {"type":"Script","props":{},"children":[]},
-  {"type":"Style","props":{},"children":[]},
-  {"type":"Template","props":{},"children":[]}
+  {"type":"Script","props":{},"children": {}},
+  {"type":"Style","props":{},"children":{}},
+  {"type":"Template","props":{},"children":{}}
 ]

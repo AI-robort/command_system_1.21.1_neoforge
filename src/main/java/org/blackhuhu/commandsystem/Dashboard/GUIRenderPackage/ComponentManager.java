@@ -84,7 +84,6 @@ public class ComponentManager {
                 top.popToPreLevel();
             } else break;
         }
-//        return rootNode;
     }
 
 //    //Í¨ÓÃÊ÷×°ÔØÂß¼­

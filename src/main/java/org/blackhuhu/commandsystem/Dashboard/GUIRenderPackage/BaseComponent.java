@@ -43,8 +43,8 @@ public abstract class BaseComponent implements Component, Node {
 
     protected Map<String, JsonElement> StyleCache = new HashMap<>();
 
-    protected FileNodeComponent associationFile = null;
-    protected final BaseComponent parent_component;
+    protected NodeFile associationFile = null;
+    protected BaseComponent parent_component;
 
     private void addStructure(BaseComponent component) {
         if (component != null) structure.add(component);
@@ -69,21 +69,36 @@ public abstract class BaseComponent implements Component, Node {
     }
 
     @Override
-    public abstract void componentMethodInit(Map<String, JsonElement> props);
+    public abstract void propsInit();
 
 
-    public void setAssociationFile(FileNodeComponent file){
-        this.associationFile = file;
+    @Override
+    public NodeFile getAssociationFile() {
+        return associationFile;
     }
-    public void UpDataProp(String type, Map<String,Object> props){
 
+    @Override
+    public void setAssociationFile(NodeFile associationFile) {
+        this.associationFile = associationFile;
+    }
+
+    @Override
+    public void addChildren(Node node) {
+
+    }
+    @Override
+    public void release() {
+        this.parent_component = null;
+        this.structure.clear();
+    }
+    @Override
+    public boolean isReleasedNode() {
+        return this.parent_component == null && this.structure.isEmpty();
     }
 
     @Override
     public void close(){
-        for (BaseComponent component:  this.structure){
-            component.close();
-        }
+        for (BaseComponent component:  this.structure) component.close();
         this.structure.clear();
         this.props.clear();
     }

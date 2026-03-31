@@ -1,12 +1,7 @@
 package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 
-import org.blackhuhu.commandsystem.API.GuiFunction.Node;
-import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import org.blackhuhu.commandsystem.Util.CheckUtil.NodeTreeChecker;
 
 public class Diff {
     /*
@@ -15,7 +10,7 @@ public class Diff {
     private static FileVNode node = null;
 
     public static void upData(FileNodeComponent componentTree, FileVNode newVNode) {
-
+        NodeTreeChecker.print(componentTree,componentTree);
         
 
     }

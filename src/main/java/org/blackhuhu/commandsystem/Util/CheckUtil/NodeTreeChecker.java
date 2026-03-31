@@ -1,31 +1,48 @@
 package org.blackhuhu.commandsystem.Util.CheckUtil;
 
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
+import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 
 import java.util.List;
 
 public class NodeTreeChecker {
 
-    // 普通模式：只打印 type
+    // ---------- 简单调用接口 ----------
+
+    // 普通打印（只打印 type）
     public static void print(Node root) {
-        print(root, false);
+        print(root, false, null);
     }
 
-    // 深层模式：打印 type + props
+    // 深层打印（打印 type + props）
     public static void printWithProps(Node root) {
-        print(root, true);
+        print(root, true, null);
     }
 
-    // 核心方法
-    private static void print(Node node, boolean deep) {
-        print(node, deep, 0);
+    // 打印与指定文件关联的节点（只打印 type）
+    public static void print(NodeFile file, Node root) {
+        print(root, false, file);
     }
 
-    // 带层级的递归打印
-    private static void print(Node node, boolean deep, int level) {
+    // 打印与指定文件关联的节点（打印 type + props）
+    public static void printWithProps(NodeFile file, Node root) {
+        print(root, true, file);
+    }
+
+    // ---------- 核心递归方法 ----------
+    private static void print(Node node, boolean deep, NodeFile file) {
+        print(node, deep, file, 0);
+    }
+
+    private static void print(Node node, boolean deep, NodeFile file, int level) {
         if (node == null) return;
 
-        // 缩进（表示层级）
+        // 如果指定了文件，且节点不属于该文件，就跳过
+        if (file != null && node != file && file != node.getAssociationFile()) {
+            return;
+        }
+
+        // 缩进表示层级
         String indent = "  ".repeat(level);
 
         // 基础信息
@@ -43,7 +60,7 @@ public class NodeTreeChecker {
         List<? extends Node> children = node.getChildren();
         if (children != null) {
             for (Node child : children) {
-                print(child, deep, level + 1);
+                print(child, deep, file, level + 1);
             }
         }
     }
