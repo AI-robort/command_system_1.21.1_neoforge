@@ -19,7 +19,7 @@ public class VNode implements Node {
 
     private final Map<String, JsonElement> props = new HashMap<>();
 
-    private Node parent;
+    private final Node parent;
     private final List<VNode> children = new ArrayList<>();
 
     private NodeFile associationFile = null;
@@ -57,9 +57,8 @@ public class VNode implements Node {
     }
 
     @Override
-    public void release() {
-        this.parent = null;
-        this.children.clear();
+    public boolean release(NodeFile associationFile) {
+        return false;
     }
 
     @Override
@@ -71,6 +70,8 @@ public class VNode implements Node {
     public List<VNode> getChildren() {
         return children;
     }
+
+
     @Override
     public void addChildren(Node node) {
 

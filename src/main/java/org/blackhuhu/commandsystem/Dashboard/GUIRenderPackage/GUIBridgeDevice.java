@@ -20,8 +20,6 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
         super(0, 0, 1, 1, Component.nullToEmpty(""));
         this.loadGUIPath = root.resolve(fileName);
         this.usingComponent = ComponentManager.CreateComponentTree(null, root,fileName);
-//        if (usingComponent.isAvailable()) NodeTreeChecker.print(this.usingComponent);
-//        else System.out.println("节点不合法");
     }
 
     @Override

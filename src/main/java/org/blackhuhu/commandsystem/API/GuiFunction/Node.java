@@ -11,7 +11,6 @@ import java.util.Map;
 
  */
 public interface Node {
-
     String getType();
     //子节点结构
     List<? extends Node> getChildren();
@@ -23,7 +22,7 @@ public interface Node {
     NodeFile getAssociationFile();
     void setAssociationFile(NodeFile associationFile);
     //释放节点，该方法会将节点的父子节点都清除，让它成为被释放节点，该节点可以被装入树节点中
-    void release();
+    boolean release(NodeFile associationFile);
     boolean isReleasedNode();
 
 }

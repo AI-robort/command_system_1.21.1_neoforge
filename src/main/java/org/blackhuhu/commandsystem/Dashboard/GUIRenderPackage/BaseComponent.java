@@ -86,11 +86,23 @@ public abstract class BaseComponent implements Component, Node {
     public void addChildren(Node node) {
 
     }
+
+
+
     @Override
-    public void release() {
+    public boolean release(NodeFile associationFile) {
+        if (this.associationFile != associationFile) return false;
         this.parent_component = null;
-        this.structure.clear();
+        // 递归释放子节点
+        if (!this.structure.isEmpty()) {
+            this.structure.forEach(child -> {
+                if (child != null) child.release(associationFile);
+            });
+            this.structure.clear();
+        }
+        return true;
     }
+
     @Override
     public boolean isReleasedNode() {
         return this.parent_component == null && this.structure.isEmpty();
