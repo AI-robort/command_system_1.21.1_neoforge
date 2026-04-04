@@ -5,11 +5,11 @@ import org.blackhuhu.commandsystem.API.AutoRegister.RegisterComponent;
 import org.blackhuhu.commandsystem.API.GuiFunction.Component;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.Function;
 
 /*
 组件基类，该类的作用是作为顶层类管理内部类具体行为
@@ -26,38 +26,47 @@ public abstract class BaseComponent implements Component, Node {
         );
     }
 
-    private final List<BaseComponent> structure = new ArrayList<>();
+    private final List<BaseComponent> children = new ArrayList<>();
     private final Map<String, JsonElement> props;
     private final String type;
     protected final Path root;
+
+    protected boolean haveRelease = false;
 
     @Override
     public String getType(){return type;}
 
     @Override
-    public List<BaseComponent> getChildren() {return structure;}
+    public List<BaseComponent> getChildren() {return children;}
+
+    @Override
+    public List<Integer> getChildren(Function<Node, Boolean> queryConditions) {
+        List<Integer> result = new ArrayList<>();
+        if (this.children.isEmpty()) return result;
+        for (int i = 0; i < this.children.size(); i++) {
+            Node child = this.children.get(i);
+            if (queryConditions.apply(child)) result.add(i);
+        }
+        return result;
+    }
 
     @Override
     public Map<String, JsonElement> getProps() {return props;}
 
-
     protected Map<String, JsonElement> StyleCache = new HashMap<>();
 
     protected NodeFile associationFile = null;
-    protected BaseComponent parent_component;
+    protected BaseComponent parent;
 
-    private void addStructure(BaseComponent component) {
-        if (component != null) structure.add(component);
-    }
     protected void addStyle(String keyName, JsonElement element) {
         if (keyName != null && element != null) StyleCache.put(keyName, element);
     }
     protected void addStyle( Map<String, JsonElement> styles) {
         if (styles != null ) StyleCache.putAll(styles);
     }
-    public BaseComponent(BaseComponent parent_component, RenderInformation.LoadInformation build_informations){
-        this. parent_component = parent_component;
-        if (parent_component != null) parent_component.addStructure(this);
+    public BaseComponent(BaseComponent parent, RenderInformation.LoadInformation build_informations){
+        this.parent = parent;
+        if (parent != null) parent.getChildren().add(this);
         RegisterComponent annotation = getClass().getAnnotation(RegisterComponent.class);
         this.type = annotation != null ? annotation.name() : "unknown";
         this.props = new HashMap<>(build_informations.props());
@@ -65,11 +74,21 @@ public abstract class BaseComponent implements Component, Node {
     }
     @Override
     public BaseComponent getParent(){
-        return this.parent_component;
+        return this.parent;
     }
 
     @Override
     public abstract void propsInit();
+
+    @Override
+    public boolean canBeRender() {
+        return false;
+    }
+
+    @Override
+    public Map<String, String> getValue() {
+        return Map.of();
+    }
 
 
     @Override
@@ -82,36 +101,55 @@ public abstract class BaseComponent implements Component, Node {
         this.associationFile = associationFile;
     }
 
-    @Override
-    public void addChildren(Node node) {
 
+    @Override
+    public void close(){
+        for (BaseComponent component:  this.children) component.close();
+        this.children.clear();
+        this.props.clear();
     }
 
-
+    @Override
+    public Node getSelfNode() {
+        return this;
+    }
 
     @Override
-    public boolean release(NodeFile associationFile) {
-        if (this.associationFile != associationFile) return false;
-        this.parent_component = null;
-        // 递归释放子节点
-        if (!this.structure.isEmpty()) {
-            this.structure.forEach(child -> {
-                if (child != null) child.release(associationFile);
-            });
-            this.structure.clear();
-        }
-        return true;
+    public boolean release(Function<Node, Boolean> releaseConditions) {
+        if (releaseConditions == null) return false;
+        // 如果当前节点命中,开始释放
+        if (releaseConditions.apply(this)) {
+            this.parent = null;
+            for (int i = children.size() - 1;i >= 0; i--){
+                BaseComponent component = children.get(i);
+                if (component.release(releaseConditions)) {
+                    children.remove(i);
+                }
+            }
+            this.haveRelease = true;
+            return true;
+        }else return false;
     }
 
     @Override
     public boolean isReleasedNode() {
-        return this.parent_component == null && this.structure.isEmpty();
+        return this.haveRelease;
     }
 
     @Override
-    public void close(){
-        for (BaseComponent component:  this.structure) component.close();
-        this.structure.clear();
-        this.props.clear();
+    public boolean loadNewNode(Node newNode, Integer childrenLocation) {
+        if (!(newNode instanceof BaseComponent component)) return false;
+        // 根据位置决定添加或替换
+        if (childrenLocation == null || childrenLocation == children.size()) {
+            children.add(component);
+        } else if (childrenLocation >= 0 && childrenLocation < children.size()) {
+            children.set(childrenLocation, component);
+        } else {
+            return false; // 位置无效
+        }
+        // 统一设置父节点和释放标记
+        component.parent = this;
+        component.haveRelease = false;
+        return true;
     }
 }

@@ -1,28 +1,28 @@
 package org.blackhuhu.commandsystem.API.GuiFunction;
 
 import com.google.gson.JsonElement;
-import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData.FileVNode;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /*
-热重载工具接口，用于暴露内部存储的script、style数据，
-
+节点接口，用于暴露内部的type、propos以及树结构信息。
+同时每个节点都必须保留自己是从哪个文件节点中带出来的
+用于热更新。
+由于虚拟节点不需要节点的更新，因此不给add之类的节点
+操作方法
  */
 public interface Node {
+    //获得节点类型
     String getType();
-    //子节点结构
-    List<? extends Node> getChildren();
-    Node getParent();
-    void addChildren(Node node);
-    //style数据
+    //获得节点细节
     Map<String, JsonElement> getProps();
+    //树结构数据获得
+    Node getParent();
+    List<? extends Node> getChildren();
+    List<Integer> getChildren(Function<Node,Boolean> queryConditions);
     //获取关联文件节点信息，该信息用作标识该节点是从哪个文件节点中读取生成，可用于热重载
     NodeFile getAssociationFile();
     void setAssociationFile(NodeFile associationFile);
-    //释放节点，该方法会将节点的父子节点都清除，让它成为被释放节点，该节点可以被装入树节点中
-    boolean release(NodeFile associationFile);
-    boolean isReleasedNode();
-
 }

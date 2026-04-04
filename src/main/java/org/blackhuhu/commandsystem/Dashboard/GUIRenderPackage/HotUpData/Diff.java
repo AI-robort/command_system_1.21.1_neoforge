@@ -3,6 +3,7 @@ package org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.HotUpData;
 import org.blackhuhu.commandsystem.API.GuiFunction.FileNodeInit;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.ComponentPackage.FileNodeComponent;
+import org.blackhuhu.commandsystem.Util.CheckUtil.NodeTreeChecker;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,16 +18,21 @@ public class Diff {
      */
     private static FileVNode node = null;
 
+
+
+
+
     public static void upData(FileNodeComponent componentTree, FileVNode newVNode) {
-//        //NodeTreeChecker.print(componentTree,componentTree);
-//        NodeTreeChecker.print(newVNode,newVNode);
-//        System.out.println("------------------------");
-//        NodeTreeChecker.print(componentTree,componentTree);
-//        System.out.println("========================");
+        //NodeTreeChecker.print(componentTree,componentTree);
+        System.out.println("========================");
+        NodeTreeChecker.print(newVNode,newVNode);
+        System.out.println("------------------------");
+        NodeTreeChecker.print(componentTree,componentTree);
+        System.out.println("========================");
         //第一轮遍历，释放所有的不正确type的节点
-        releaseNode(componentTree,componentTree,newVNode);
-        //第二轮遍历节点存储表，将不足的节点补全而将超出数量的节点清除
-        nodeAlignment(componentTree,newVNode);
+//        releaseNode(componentTree,componentTree,newVNode);
+//        //第二轮遍历节点存储表，将不足的节点补全而将超出数量的节点清除
+//        nodeAlignment(componentTree,newVNode);
         //第三轮遍历开始将之前的null占位给补上节点表中的释放节点
 
     }
@@ -53,7 +59,7 @@ public class Diff {
                 if (oldChild == null || newChild == null) continue;
 
                 if (!oldChild.getType().equals(newChild.getType())) {
-                    oldChild.release(associationFileNode);
+                    //oldChild.release(associationFileNode);
                     oldChildren.set(oi, null);
                 } else {
                     releaseNode(associationFileNode, oldChild, newChild);
@@ -62,7 +68,7 @@ public class Diff {
             } else if (oi != null) {
                 // 旧多
                 Node oldChild = oldChildren.get(oi);
-                if (oldChild != null && oldChild.release(associationFileNode)) {
+                if (oldChild != null) {
                     removeList.add(oi);
                 }
             } else {

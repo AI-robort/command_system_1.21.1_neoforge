@@ -14,6 +14,7 @@ import org.blackhuhu.commandsystem.Util.DataUtil.LoadDataStorer;
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.Consumer;
 
 @RegisterComponent(name = "file_node")
 public class FileNodeComponent extends BaseComponent implements NodeFile {
@@ -24,6 +25,7 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
     private final Map<String,Map<String,JsonElement>> style = new HashMap<>();
 
     private final Map<String,Set<Node>> nodesCache = new TreeMap<>();
+    private final Consumer<Long> watcher = this::run;
 
     private boolean Available = true;
 
@@ -81,14 +83,15 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
 
         // 取消旧监听并清理子节点（如果需要）
         if (oldFilePath != null && !newFilePath.equals(oldFilePath)) {
-            LoadDataStorer.Client.unregister(oldFilePath, this::run);
+            LoadDataStorer.Client.unregister(oldFilePath, watcher);
             getChildren().forEach(BaseComponent::close);
         }
 
         // 统一的初始化逻辑
         this.fileName = load_file_name;
-        if (parentNodeIsNotRepeated())ComponentManager.fileNodeInit(this, this.root, new Builder.ComponentTree());
-        LoadDataStorer.Client.addWatcher(getFilePath(), this::run);
+        if (parentNodeIsNotRepeated()) ComponentManager.fileNodeInit(this, this.root, new Builder.ComponentTree());
+        System.out.println("进行文件节点装载");
+        LoadDataStorer.Client.addWatcher(getFilePath(), watcher);
     }
 
     private boolean parentNodeIsNotRepeated(){
@@ -98,14 +101,15 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
 
     //重载函数，在文件更新位置之后
     private void run(Long modification_time){
-        FileVNode changeNode = ComponentManager.CreateVNodeTree( this.parent_component, this.root,this.fileName,modification_time);
+        FileVNode changeNode = ComponentManager.CreateVNodeTree( this.parent, this.root,this.fileName,modification_time);
         if (changeNode.isAvailable()) Diff.upData(this,changeNode);
     }
 
     @Override
     public void close() {
         super.close();
-        LoadDataStorer.Client.unregister(getFilePath(),this::run);
+        System.out.println("进行文件节点关闭");
+        LoadDataStorer.Client.unregister(getFilePath(),watcher);
         this.nodesCache.clear();
     }
 
@@ -116,13 +120,13 @@ public class FileNodeComponent extends BaseComponent implements NodeFile {
 
     @Override
     public boolean canBeRender() {
-        return false;
+        return super.canBeRender();
     }
 
 
     @Override
     public Map<String, String> getValue() {
-        return Map.of();
+        return super.getValue();
     }
 
 

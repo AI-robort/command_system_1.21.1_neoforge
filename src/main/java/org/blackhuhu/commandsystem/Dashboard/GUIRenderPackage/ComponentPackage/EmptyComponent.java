@@ -26,13 +26,13 @@ public class EmptyComponent extends BaseComponent {
 
     @Override
     public boolean canBeRender() {
-        return false;
+        return super.canBeRender();
     }
 
 
 
     @Override
     public Map<String, String> getValue() {
-        return Map.of();
+        return super.getValue();
     }
 }

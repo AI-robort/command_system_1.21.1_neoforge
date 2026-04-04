@@ -7,6 +7,7 @@ import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.
 
 import java.nio.file.Path;
 import java.util.*;
+import java.util.function.Function;
 
 /*
 虚拟节点控制，每次文件更新都会重建一次虚拟节点树，
@@ -31,7 +32,7 @@ public class VNode implements Node {
     ){
         this.type = key;
         this.parent = parent;
-        if (parent instanceof VNode VParent) VParent.getChildren().add(this);
+        if (parent instanceof VNode VParent) VParent.children.add(this);
         this.props.putAll(jsonType.props() != null ? jsonType.props() : Collections.emptyMap());
         this.root = jsonType.root();
     }
@@ -47,6 +48,27 @@ public class VNode implements Node {
     }
 
     @Override
+    public Node getParent() {
+        return parent;
+    }
+
+    @Override
+    public List<VNode> getChildren() {
+        return children;
+    }
+
+    @Override
+    public List<Integer> getChildren(Function<Node, Boolean> queryConditions) {
+        List<Integer> result = new ArrayList<>();
+        if (this.children.isEmpty()) return result;
+        for (int i = 0; i < this.children.size(); i++) {
+            Node child = this.children.get(i);
+            if (queryConditions.apply(child)) result.add(i);
+        }
+        return result;
+    }
+
+    @Override
     public NodeFile getAssociationFile() {
         return associationFile;
     }
@@ -56,30 +78,5 @@ public class VNode implements Node {
         this.associationFile = associationFile;
     }
 
-    @Override
-    public boolean release(NodeFile associationFile) {
-        return false;
-    }
-
-    @Override
-    public boolean isReleasedNode() {
-        return this.parent == null && this.children.isEmpty();
-    }
-
-    @Override
-    public List<VNode> getChildren() {
-        return children;
-    }
-
-
-    @Override
-    public void addChildren(Node node) {
-
-    }
-
-    @Override
-    public Node getParent() {
-        return parent;
-    }
 
 }
