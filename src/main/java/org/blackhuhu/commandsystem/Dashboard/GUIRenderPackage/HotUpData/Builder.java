@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.function.Function;
 
 /*
 创造文件虚拟节点的建造方法，该方法用于创建虚拟树、
@@ -39,6 +40,15 @@ public class Builder {
             return  ComponentManager.componentRegistration.create(type,
                     (BaseComponent) parent,
                     info);
+        }
+
+        public Node createReleasedNode(String type, Path root) {
+            Map<String,JsonElement> props = new HashMap<>();
+            BaseComponent component = ComponentManager.componentRegistration.create(type,
+                    (BaseComponent) null,
+                    new RenderInformation.LoadInformation(root, props));
+            component.release(k -> true);
+            return  component;
         }
 
         @Override

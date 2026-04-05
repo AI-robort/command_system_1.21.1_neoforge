@@ -6,6 +6,7 @@ import org.blackhuhu.commandsystem.API.GuiFunction.Component;
 import org.blackhuhu.commandsystem.API.GuiFunction.Node;
 import org.blackhuhu.commandsystem.API.GuiFunction.NodeFile;
 import org.blackhuhu.commandsystem.Dashboard.GUIRenderPackage.RenderInformation.RenderInformation;
+import org.blackhuhu.commandsystem.Util.MyMath;
 
 import java.nio.file.Path;
 import java.util.*;
@@ -110,6 +111,15 @@ public abstract class BaseComponent implements Component, Node {
     }
 
     @Override
+    public void setProps(Map<String, JsonElement> newProps) {
+        // 只保留 newProps 中存在的键，相当于移除了 difference_keys
+        props.keySet().retainAll(newProps.keySet());
+        // 再添加/更新 newProps 中的值
+        props.putAll(newProps);
+        this.propsInit();
+    }
+
+    @Override
     public Node getSelfNode() {
         return this;
     }
@@ -139,6 +149,7 @@ public abstract class BaseComponent implements Component, Node {
     @Override
     public boolean loadNewNode(Node newNode, Integer childrenLocation) {
         if (!(newNode instanceof BaseComponent component)) return false;
+        if (!component.haveRelease) return false;
         // 根据位置决定添加或替换
         if (childrenLocation == null || childrenLocation == children.size()) {
             children.add(component);

@@ -121,7 +121,7 @@ public class LoadDataStorer {
             }
         }
         public static void unregister(Path file, Consumer<Long> callback) {
-            if (watcherService == null) return;
+            if (watcherService == null || file == null) return;
             watcherService.unregister(file, callback);
         }
         public static void unregister(Path file) {

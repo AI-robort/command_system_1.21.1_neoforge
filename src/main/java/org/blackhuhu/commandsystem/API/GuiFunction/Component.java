@@ -1,5 +1,7 @@
 package org.blackhuhu.commandsystem.API.GuiFunction;
 
+import com.google.gson.JsonElement;
+
 import java.util.Map;
 import java.util.function.Function;
 
@@ -13,6 +15,7 @@ public interface Component {
     //关闭函数，该函数必须释放
     void close();
     //节点props初始化，在修改props之后就要初始化一次
+    void setProps(Map<String, JsonElement> newProps);
     void propsInit();
     //节点操作
     Node getSelfNode();

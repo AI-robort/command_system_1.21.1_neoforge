@@ -20,6 +20,8 @@ public interface NodeFile {
 
     Path getFilePath();
 
+    Path getRoot();
+
     boolean isAvailable();
 
     void setAvailable(boolean available);
