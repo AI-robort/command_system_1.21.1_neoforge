@@ -41,6 +41,7 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
     public void init(int x, int y, int w, int h) {
         this.setX(x);this.setY(y);
         this.width = w;this.height = h;
+        this.usingComponent.init(this.getX(),this.getY(),this.getWidth(),this.getHeight());
     }
 
     @Override
