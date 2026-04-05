@@ -42,6 +42,11 @@ public class FileVNode extends VNode implements NodeFile {
     }
 
     @Override
+    public Path getRoot() {
+        return this.root;
+    }
+
+    @Override
     public boolean isAvailable() {
         return this.Available;
     }

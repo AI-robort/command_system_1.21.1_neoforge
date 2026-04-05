@@ -20,6 +20,11 @@ public class GUIBridgeDevice extends AbstractWidget implements ComponentBridge {
         super(0, 0, 1, 1, Component.nullToEmpty(""));
         this.loadGUIPath = root.resolve(fileName);
         this.usingComponent = ComponentManager.CreateComponentTree(null, root,fileName);
+        System.out.println("===============");
+        NodeTreeChecker.print(usingComponent);
+        System.out.println("---------------");
+        NodeTreeChecker.print(usingComponent,k -> k.getAssociationFile() == usingComponent);
+        System.out.println("===============");
     }
 
     @Override
