@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="660" viewBox="0 0 1360 660" role="img" aria-labelledby="title desc">
+  <title id="title">CommandSystem 三大模块的初始化与运行时入口</title>
+  <desc id="desc">Gui 通过工厂创建实例，由 render 按顺序绘制。Backend 将初始化时公开的指令汇入指令注册表。Database 的客户端和服务端各有独立的初始化方法表和数据获取表。</desc>
+  <style>
+    text {font-family:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#172b40}
+    .module {font-size:29px;font-weight:700}
+    .stage {font-size:21px;font-weight:600;fill:#41576d}
+    .main {font-size:23px;font-weight:600}
+    .note {font-size:19px;fill:#41576d}
+    .line {stroke:#8295a8;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  </style>
+  <rect width="1360" height="660" rx="16" fill="#fafbfd"/>
+  <text x="36" y="52" class="stage">模块</text>
+  <text x="254" y="52" class="stage">初始化</text>
+  <text x="616" y="52" class="stage">构造或发布</text>
+  <text x="1000" y="52" class="stage">运行时入口</text>
+  <path d="M32 74H1328" stroke="#cfd9e3" stroke-width="2"/>
+  <rect x="22" y="92" width="1316" height="122" rx="15" fill="#e9f2ff"/>
+  <rect x="22" y="105" width="6" height="96" rx="3" fill="#1d56a4"/>
+  <text x="46" y="149" class="module" style="fill:#1d56a4">Gui</text>
+  <text x="47" y="181" class="note" style="fill:#1d56a4">界面</text>
+  <rect x="22" y="230" width="1316" height="122" rx="15" fill="#f0ebfb"/>
+  <rect x="22" y="243" width="6" height="96" rx="3" fill="#6640aa"/>
+  <text x="46" y="287" class="module" style="fill:#6640aa">Backend</text>
+  <text x="47" y="319" class="note" style="fill:#6640aa">后端</text>
+  <rect x="22" y="368" width="1316" height="258" rx="15" fill="#e4f5ee"/>
+  <rect x="22" y="381" width="6" height="232" rx="3" fill="#0b705d"/>
+  <text x="46" y="491" class="module" style="fill:#0b705d">Database</text>
+  <text x="47" y="524" class="note" style="fill:#0b705d">数据库</text>
+  <g id="gui">
+  <text x="254" y="144" class="main">初始化方法注册表</text>
+  <text x="254" y="179" class="note">准备组件、布局和工厂</text>
+  <path class="line" d="M538 155h46m-9 -8 9 8-9 8"/>
+  <text x="616" y="144" class="main">工厂创建 GuiVM</text>
+  <text x="616" y="179" class="note">构造函数确定内容和顺序</text>
+  <path class="line" d="M922 155h46m-9 -8 9 8-9 8"/>
+  <text x="1000" y="144" class="main" style="fill:#1d56a4">GuiVM.render()</text>
+  <text x="1000" y="179" class="note">背景 → 地图 → 面板 → 提示层</text>
+  </g>
+  <g id="backend">
+  <text x="254" y="282" class="main">初始化方法注册表</text>
+  <text x="254" y="317" class="note">逐级启动后端子系统</text>
+  <path class="line" d="M538 293h46m-9 -8 9 8-9 8"/>
+  <text x="616" y="282" class="main">指令注册表</text>
+  <text x="616" y="317" class="note">汇集公开的指令与转发桩</text>
+  <path class="line" d="M922 293h46m-9 -8 9 8-9 8"/>
+  <text x="1000" y="282" class="main" style="fill:#6640aa">按指令键执行</text>
+  <text x="1000" y="317" class="note">本地执行或跨端转发</text>
+  </g>
+  <g id="client">
+  <text x="254" y="420" class="main">客户端初始化方法注册表</text>
+  <text x="254" y="455" class="note">烘焙资源、载入配置与缓存</text>
+  <path class="line" d="M538 431h46m-9 -8 9 8-9 8"/>
+  <text x="616" y="420" class="main">客户端数据获取注册表</text>
+  <text x="616" y="455" class="note">收集本地方法与远程读取代理</text>
+  <path class="line" d="M922 431h46m-9 -8 9 8-9 8"/>
+  <text x="1000" y="420" class="main" style="fill:#0b705d">按数据键获取</text>
+  <text x="1000" y="455" class="note">本地读取或异步请求快照</text>
+  </g>
+  <g id="server">
+  <text x="254" y="558" class="main">服务端初始化方法注册表</text>
+  <text x="254" y="593" class="note">烘焙定义、载入存档与账户</text>
+  <path class="line" d="M538 569h46m-9 -8 9 8-9 8"/>
+  <text x="616" y="558" class="main">服务端数据获取注册表</text>
+  <text x="616" y="593" class="note">收集内部与对外开放的读取实现</text>
+  <path class="line" d="M922 569h46m-9 -8 9 8-9 8"/>
+  <text x="1000" y="558" class="main" style="fill:#0b705d">按数据键获取</text>
+  <text x="1000" y="593" class="note">校验账户与权限后返回数据</text>
+  </g>
+  <path d="M238 497H1304" stroke="#b5dbcf" stroke-width="2"/>
+</svg>
