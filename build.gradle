@@ -10,6 +10,10 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    maven {
+        url = 'https://maven.squiddev.cc'
+        content { includeGroup 'cc.tweaked' }
+    }
 }
 
 base {
@@ -18,9 +22,28 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+// 直接用 FML 扫描测试类字节码，无需启动游戏或另加测试库。
+def versionCheck = tasks.register('versionCheck', JavaExec) {
+    group = 'verification'
+    workingDir = layout.buildDirectory.get().asFile
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.blackhuhu.commandsystem.api.VersionRegistrationCheck'
+}
+tasks.named('check') { dependsOn versionCheck }
+
+def dataObjectCheck = tasks.register('dataObjectCheck', JavaExec) {
+    group = 'verification'
+    workingDir = layout.buildDirectory.get().asFile
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.blackhuhu.commandsystem.api.DataObjectCheck'
+    mustRunAfter versionCheck
+}
+tasks.named('check') { dependsOn dataObjectCheck }
+
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.test)
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
@@ -96,6 +119,10 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 
 dependencies {
+    implementation 'cc.tweaked:cobalt:0.9.9'
+    jarJar 'cc.tweaked:cobalt:0.9.9'
+    additionalRuntimeClasspath 'cc.tweaked:cobalt:0.9.9'
+
     // Example mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

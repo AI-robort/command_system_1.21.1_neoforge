@@ -1,0 +1,115 @@
+package org.blackhuhu.commandsystem.register_list;
+
+import com.google.common.reflect.TypeToken;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.common.util.Lazy;
+import net.neoforged.neoforgespi.language.ModFileScanData;
+import org.blackhuhu.commandsystem.Commandsystem;
+import org.blackhuhu.commandsystem.api.AutoRegistry;
+import org.blackhuhu.commandsystem.api.data.DataType;
+import org.blackhuhu.commandsystem.api.data.codec.DataObjectCodec;
+import org.blackhuhu.commandsystem.api.data.codec.JavaDataCodec;
+import org.blackhuhu.commandsystem.api.data.codec.LuaDataCodec;
+import org.blackhuhu.commandsystem.api.data.codec.RegisterDataCodec;
+import org.blackhuhu.commandsystem.api.util.version.Version;
+import org.blackhuhu.commandsystem.auto_register.data_object_type_register.BuiltinCodecs;
+import org.blackhuhu.commandsystem.util.data_object.DataCodecRegistryImpl;
+import org.blackhuhu.commandsystem.util.data_object.DataObjectCodecImpl;
+import org.blackhuhu.commandsystem.util.data_object.DataTypes;
+import org.blackhuhu.commandsystem.util.infrastructure.RegistrationFactory;
+import org.blackhuhu.commandsystem.version.VersionManager;
+import org.blackhuhu.commandsystem.version.VersionManager.Entry;
+import org.squiddev.cobalt.LuaValue;
+
+import java.lang.reflect.TypeVariable;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** 共享扫描到的构造声明。逻辑端装配时才创建各自的 Lazy，首次转换才执行构造器。 */
+public final class DataObjectTypeRegister implements AutoRegistry.VersionedRegistryHandler {
+    private record Declaration(Class<?> javaType, boolean isDefault, Supplier<?> factory) {}
+
+    private final Map<DataType, Entry<Declaration>> javaEntries = new LinkedHashMap<>();
+    private final Map<DataType, Entry<Declaration>> luaEntries = new LinkedHashMap<>();
+    private final VersionManager<DataType, Declaration> javaVersions = new VersionManager<>("data/java", javaEntries);
+    private final VersionManager<DataType, Declaration> luaVersions = new VersionManager<>("data/lua", luaEntries);
+
+    @Override
+    public void register(ModFileScanData.AnnotationData data, Dist dist, String modId, String version)
+            throws ClassNotFoundException {
+        Class<?> type = Class.forName(data.clazz().getClassName(), false, Thread.currentThread().getContextClassLoader());
+        register(type, modId, version);
+    }
+
+    private void register(Class<?> type, String provider, String version) {
+        RegisterDataCodec spec = type.getDeclaredAnnotation(RegisterDataCodec.class);
+        if (spec == null) throw new IllegalArgumentException("缺少编解码注册声明 " + type.getName());
+        DataType key = new DataType(spec.id(), 1);
+        DataCodecRegistryImpl.checkType(key);
+        if (DataTypes.structural(key)) throw new IllegalArgumentException("不能覆盖协议结构 " + key);
+
+        boolean java = JavaDataCodec.class.isAssignableFrom(type);
+        boolean lua = LuaDataCodec.class.isAssignableFrom(type);
+        if (!java && (!lua || spec.defaultForJava())) {
+            throw new IllegalArgumentException("编解码接口与声明不符 " + type.getName());
+        }
+        Class<?> javaType = java ? valueType(type, JavaDataCodec.class) : null;
+        var current = javaEntries.get(key);
+        if (java && current != null && current.declaration().javaType() != javaType) {
+            throw new IllegalArgumentException("同一数据类型的 Java 契约不一致 " + key + " / "
+                    + current.member() + " / " + type.getName());
+        }
+        if (lua && valueType(type, LuaDataCodec.class) != LuaValue.class) {
+            throw new IllegalArgumentException("Lua 转换器必须接受 Cobalt LuaValue " + type.getName());
+        }
+        var declaration = new Declaration(javaType, spec.defaultForJava(), RegistrationFactory.factory(type));
+        var entry = new Entry<>(version, provider, type.getName(), declaration);
+        if (java) javaVersions.register(key, entry);
+        if (lua) luaVersions.register(key, entry);
+    }
+
+    private static Class<?> valueType(Class<?> type, Class<?> contract) {
+        var resolved = TypeToken.of(type).resolveType(contract.getTypeParameters()[0]);
+        if (resolved.getType() instanceof TypeVariable<?>) {
+            throw new IllegalArgumentException("无法推断转换器的泛型参数 " + type.getName());
+        }
+        return resolved.getRawType();
+    }
+
+    /** 独立 JVM 或工具使用。游戏内由 AutoRegistry 统一扫描，包括其他模组的实现。 */
+    public static DataObjectTypeRegister builtins() {
+        var register = new DataObjectTypeRegister();
+        for (Class<?> type : BuiltinCodecs.class.getDeclaredClasses()) {
+            if (type.isAnnotationPresent(RegisterDataCodec.class)) {
+                register.register(type, Commandsystem.MODID, type.getDeclaredAnnotation(Version.class).value());
+            }
+        }
+        return register;
+    }
+
+    public DataObjectCodecImpl create() {
+        return create(DataCodecRegistryImpl.DEFAULT_LIMITS);
+    }
+
+    /** 每次构建一份独立索引，双接口类在同一索引内共享一次实例化。 */
+    @SuppressWarnings("unchecked")
+    public DataObjectCodecImpl create(DataObjectCodec.Limits limits) {
+        var registry = new DataCodecRegistryImpl();
+        var codec = new DataObjectCodecImpl(registry, limits);
+        var instances = new IdentityHashMap<Declaration, Lazy<?>>();
+        javaEntries.forEach((key, entry) -> {
+            var definition = entry.declaration();
+            var instance = instances.computeIfAbsent(definition, d -> Lazy.of(d.factory()));
+            registry.registerLazyJava(key, definition.javaType(), (Lazy<? extends JavaDataCodec<?>>) instance);
+            if (definition.isDefault()) registry.setJavaDefault(key);
+        });
+        luaEntries.forEach((key, entry) -> {
+            var instance = instances.computeIfAbsent(entry.declaration(), d -> Lazy.of(d.factory()));
+            registry.registerLazyLua(key, (Lazy<? extends LuaDataCodec<LuaValue>>) instance);
+        });
+        registry.freeze();
+        return codec;
+    }
+}
